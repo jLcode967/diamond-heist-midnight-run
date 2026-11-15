@@ -1,0 +1,247 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+TextServer: Added interface "Dummy"
+TextServer: Added interface "ICU / HarfBuzz / Graphite (Built-in)"
+Using "default" pen tablet driver...
+
+TextServer: Primary interface set to: "ICU / HarfBuzz / Graphite (Built-in)".
+CORE API HASH: 2004498165
+EDITOR API HASH: 1696660745
+Loading resource: res://tests.gd remapped: res://tests.gd
+Completed load for: 'res://tests.gd' remapped 'res://tests.gd' at thread -1
+SceneTreeFTI: traversal method DEFAULT
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+Loaded builtin CA certificates
+Loading resource: res://main.tscn remapped: res://main.tscn
+Loading resource: res://game.gd remapped: res://game.gd
+Completed load for: 'res://game.gd' remapped 'res://game.gd' at thread -1
+Completed load for: 'res://main.tscn' remapped 'res://main.tscn' at thread -1
+Loading resource: res://soundtrack.gd remapped: res://soundtrack.gd
+Completed load for: 'res://soundtrack.gd' remapped 'res://soundtrack.gd' at thread -1
+PASS: Seven sounds generated including police gunfire
+PASS: Valid PCM sound: step
+PASS: Valid PCM sound: siren
+PASS: Valid PCM sound: diamond
+PASS: Valid PCM sound: safe
+PASS: Valid PCM sound: hit
+PASS: Valid PCM sound: win
+PASS: Valid PCM sound: gunshot
+PASS: Navigable route: [(1.7, 5.7), (1.7, 1.7)]
+PASS: Route cell clear: (1, 5)
+PASS: Route cell clear: (1, 4)
+PASS: Route cell clear: (1, 3)
+PASS: Route cell clear: (1, 2)
+PASS: Route cell clear: (1, 1)
+PASS: Navigable route: [(1.7, 1.7), (11.0, 11.0)]
+PASS: Route cell clear: (1, 1)
+PASS: Route cell clear: (2, 2)
+PASS: Route cell clear: (3, 2)
+PASS: Route cell clear: (4, 2)
+PASS: Route cell clear: (5, 2)
+PASS: Route cell clear: (6, 3)
+PASS: Route cell clear: (6, 4)
+PASS: Route cell clear: (6, 5)
+PASS: Route cell clear: (7, 6)
+PASS: Route cell clear: (8, 6)
+PASS: Route cell clear: (9, 6)
+PASS: Route cell clear: (10, 7)
+PASS: Route cell clear: (11, 8)
+PASS: Route cell clear: (12, 8)
+PASS: Route cell clear: (13, 9)
+PASS: Route cell clear: (13, 10)
+PASS: Route cell clear: (13, 11)
+PASS: Route cell clear: (12, 11)
+PASS: Route cell clear: (11, 11)
+PASS: Navigable route: [(11.0, 11.0), (20.0, 20.0)]
+PASS: Route cell clear: (11, 11)
+PASS: Route cell clear: (12, 11)
+PASS: Route cell clear: (13, 12)
+PASS: Route cell clear: (14, 13)
+PASS: Route cell clear: (15, 14)
+PASS: Route cell clear: (16, 14)
+PASS: Route cell clear: (17, 14)
+PASS: Route cell clear: (18, 15)
+PASS: Route cell clear: (18, 16)
+PASS: Route cell clear: (18, 17)
+PASS: Route cell clear: (19, 18)
+PASS: Route cell clear: (20, 19)
+PASS: Route cell clear: (20, 20)
+PASS: Cannot win without the diamond
+PASS: Bank interaction steals diamond
+PASS: Sanctuary prevents all contact damage
+PASS: Police cannot hurt player while waiting in sanctuary
+PASS: Police remain outside sanctuary
+PASS: Police remain outside sanctuary
+PASS: Police remain outside sanctuary
+PASS: Caught thief returns to safe checkpoint with diamond
+PASS: Respawn protection prevents repeated damage
+PASS: Delivering diamond to hideout wins
+PASS: Three captures end the game
+PASS: Escape timer expiration ends the game
+PASS: Restart resets objectives and health
+PASS: Cops visibly aim before firing
+PASS: Armed cop fires after warning
+PASS: Police bullet removes exactly one life
+PASS: Hit clears bullets and gives respawn protection
+PASS: Moving sideways dodges locked gun aim
+PASS: Buildings stop bullets before they reach thief
+PASS: Sanctuary barrier destroys incoming bullets
+PASS: Cops do not aim or fire into sanctuary
+PASS: Shooting through sanctuary is forbidden
+PASS: Laser warning phase is harmless
+PASS: Active laser costs exactly one life
+PASS: Security lasers stay harmless before heist
+PASS: Cops chase faster than the original version
+PASS: High alert increases police chase speed
+PASS: High alert increases firing frequency
+PASS: Pause freezes bullets
+PASS: Restart clears combat and alert escalation
+PASS: Background music is off by default
+PASS: Both soundtrack stems start automatically
+PASS: Main soundtrack has a full 16-second musical loop
+PASS: Music stems have matching lengths for synchronized mixing
+PASS: Both music stems repeat continuously
+PASS: Chase brings in drums and extra synths
+PASS: High alert intensifies soundtrack
+PASS: Sanctuary fades pursuit music out
+PASS: Pause suspends both stems together
+PASS: Resume restarts synchronized playback
+PASS: Music can be muted while effects stay audible
+PASS: Effects can be muted while music stays on
+PASS: Master mute silences music and effects
+PASS: Restart 0: exactly three officers
+PASS: Restart 0: combat arrays match the three officers
+PASS: Officer 1: distinct, clear, navigable spawn
+PASS: Officer 2: distinct, clear, navigable spawn
+PASS: Officer 3: distinct, clear, navigable spawn
+PASS: Restart 1: exactly three officers
+PASS: Restart 1: combat arrays match the three officers
+PASS: Officer 1: distinct, clear, navigable spawn
+PASS: Officer 2: distinct, clear, navigable spawn
+PASS: Officer 3: distinct, clear, navigable spawn
+PASS: Restart 2: exactly three officers
+PASS: Restart 2: combat arrays match the three officers
+PASS: Officer 1: distinct, clear, navigable spawn
+PASS: Officer 2: distinct, clear, navigable spawn
+PASS: Officer 3: distinct, clear, navigable spawn
+PASS: Officer 1: collision-safe pursuit from actual spawn to (1.7, 1.7)
+PASS: Officer 1: collision-safe pursuit from actual spawn to (18.0, 6.0)
+PASS: Officer 1: collision-safe pursuit from actual spawn to (20.0, 20.0)
+PASS: Officer 2: collision-safe pursuit from actual spawn to (1.7, 1.7)
+PASS: Officer 2: collision-safe pursuit from actual spawn to (18.0, 6.0)
+PASS: Officer 2: collision-safe pursuit from actual spawn to (20.0, 20.0)
+PASS: Officer 3: collision-safe pursuit from actual spawn to (1.7, 1.7)
+PASS: Officer 3: collision-safe pursuit from actual spawn to (18.0, 6.0)
+PASS: Officer 3: collision-safe pursuit from actual spawn to (20.0, 20.0)
+PASS: Invalid target (-1.0, 2.0): officers hold position
+PASS: Invalid target (22.0, 2.0): officers hold position
+PASS: Invalid target (4.0, 4.0): officers hold position
+PASS: Invalid source (-1.0, 2.0): officer holds position
+PASS: Invalid source (22.0, 2.0): officer holds position
+PASS: Invalid source (4.0, 4.0): officer holds position
+PASS: Disconnected route: officer waits instead of moving directly
+PASS: Officer retries and moves once route is restored
+PASS: Officer 1: exact movement speed at alarm 44.99
+PASS: Officer 1: locks target with 0.55-second telegraph
+PASS: Officer 1: no early shot
+PASS: Officer 1: fires with correct cooldown at alarm 44.99
+PASS: Officer 1: locked aim can be dodged
+PASS: Officer 1: exact movement speed at alarm 45.00
+PASS: Officer 1: locks target with 0.55-second telegraph
+PASS: Officer 1: no early shot
+PASS: Officer 1: fires with correct cooldown at alarm 45.00
+PASS: Officer 1: locked aim can be dodged
+PASS: Officer 1: bullet costs one life and grants protection
+PASS: Officer 1: building blocks target acquisition
+PASS: Officer 1: building blocks discharge
+PASS: Officer 1: sanctuary cancels aiming and gunfire
+PASS: Officer 2: exact movement speed at alarm 44.99
+PASS: Officer 2: locks target with 0.55-second telegraph
+PASS: Officer 2: no early shot
+PASS: Officer 2: fires with correct cooldown at alarm 44.99
+PASS: Officer 2: locked aim can be dodged
+PASS: Officer 2: exact movement speed at alarm 45.00
+PASS: Officer 2: locks target with 0.55-second telegraph
+PASS: Officer 2: no early shot
+PASS: Officer 2: fires with correct cooldown at alarm 45.00
+PASS: Officer 2: locked aim can be dodged
+PASS: Officer 2: bullet costs one life and grants protection
+PASS: Officer 2: building blocks target acquisition
+PASS: Officer 2: building blocks discharge
+PASS: Officer 2: sanctuary cancels aiming and gunfire
+PASS: Officer 3: exact movement speed at alarm 44.99
+PASS: Officer 3: locks target with 0.55-second telegraph
+PASS: Officer 3: no early shot
+PASS: Officer 3: fires with correct cooldown at alarm 44.99
+PASS: Officer 3: locked aim can be dodged
+PASS: Officer 3: exact movement speed at alarm 45.00
+PASS: Officer 3: locks target with 0.55-second telegraph
+PASS: Officer 3: no early shot
+PASS: Officer 3: fires with correct cooldown at alarm 45.00
+PASS: Officer 3: locked aim can be dodged
+PASS: Officer 3: bullet costs one life and grants protection
+PASS: Officer 3: building blocks target acquisition
+PASS: Officer 3: building blocks discharge
+PASS: Officer 3: sanctuary cancels aiming and gunfire
+PASS: Perimeter (0.41, 11.0): walk, sprint, diagonals, repetition and large motion stay clear
+PASS: Perimeter (21.59, 11.0): walk, sprint, diagonals, repetition and large motion stay clear
+PASS: Perimeter (11.0, 0.41): walk, sprint, diagonals, repetition and large motion stay clear
+PASS: Perimeter (11.0, 21.59): walk, sprint, diagonals, repetition and large motion stay clear
+PASS: Perimeter (0.41, 0.41): walk, sprint, diagonals, repetition and large motion stay clear
+PASS: Perimeter (21.59, 0.41): walk, sprint, diagonals, repetition and large motion stay clear
+PASS: Perimeter (0.41, 21.59): walk, sprint, diagonals, repetition and large motion stay clear
+PASS: Perimeter (21.59, 21.59): walk, sprint, diagonals, repetition and large motion stay clear
+PASS: Exact perimeter corner (0.4, 0.4) holds against outward motion
+PASS: Exact perimeter corner (21.6, 0.4) holds against outward motion
+PASS: Exact perimeter corner (0.4, 21.6) holds against outward motion
+PASS: Exact perimeter corner (21.6, 21.6) holds against outward motion
+PASS: Player can slide along perimeter while pressing outward
+PASS: Building (3.0, 3.0): four swept faces, diagonal sliding and moving away
+PASS: Building (3.0, 7.0): four swept faces, diagonal sliding and moving away
+PASS: Building (3.0, 11.0): four swept faces, diagonal sliding and moving away
+PASS: Building (3.0, 15.0): four swept faces, diagonal sliding and moving away
+PASS: Building (3.0, 19.0): four swept faces, diagonal sliding and moving away
+PASS: Building (7.0, 3.0): four swept faces, diagonal sliding and moving away
+PASS: Building (7.0, 7.0): four swept faces, diagonal sliding and moving away
+PASS: Building (7.0, 15.0): four swept faces, diagonal sliding and moving away
+PASS: Building (7.0, 19.0): four swept faces, diagonal sliding and moving away
+PASS: Building (11.0, 3.0): four swept faces, diagonal sliding and moving away
+PASS: Building (11.0, 15.0): four swept faces, diagonal sliding and moving away
+PASS: Building (11.0, 19.0): four swept faces, diagonal sliding and moving away
+PASS: Building (15.0, 3.0): four swept faces, diagonal sliding and moving away
+PASS: Building (15.0, 7.0): four swept faces, diagonal sliding and moving away
+PASS: Building (15.0, 11.0): four swept faces, diagonal sliding and moving away
+PASS: Building (15.0, 15.0): four swept faces, diagonal sliding and moving away
+PASS: Building (15.0, 19.0): four swept faces, diagonal sliding and moving away
+PASS: Building (19.0, 3.0): four swept faces, diagonal sliding and moving away
+PASS: Building (19.0, 7.0): four swept faces, diagonal sliding and moving away
+PASS: Building (19.0, 11.0): four swept faces, diagonal sliding and moving away
+PASS: Building (19.0, 15.0): four swept faces, diagonal sliding and moving away
+PASS: Building corner blocks diagonal entry
+PASS: Complete perimeter circuit at sprint speed stays clear and reaches all four corners
+PASS: Physical movement input uses walking speed
+PASS: Physical Shift input uses sprint speed
+PASS: Physical Shift + movement: perimeter leg reaches (21.6, 0.4) without crossing wall
+PASS: Physical Shift + movement: perimeter leg reaches (21.6, 21.6) without crossing wall
+PASS: Physical Shift + movement: perimeter leg reaches (0.4, 21.6) without crossing wall
+PASS: Physical Shift + movement: perimeter leg reaches (0.4, 0.4) without crossing wall
+PASS: Title freezes simulation
+PASS: Space starts the run from title
+PASS: E steals diamond at bank
+PASS: Entering sanctuary saves checkpoint while timer runs
+PASS: Pause freezes police, countdown, alarm and interaction
+PASS: Escape resumes
+PASS: E delivers diamond at hideout
+PASS: Won state freezes countdown
+PASS: Enter replays after victory
+PASS: Timeout enters lost state
+PASS: Space replays after loss
+PASS: Final contact hit enters lost state
+PASS: R resets the run after fatal damage
+PASS: Eight SFX players serve seven effects
+PASS: N toggles music
+PASS: V toggles effects
+PASS: M applies master mute
+PASS: Restart preserves audio preferences
+PASS: Master unmute respects separate music and effects toggles
+RESULT: 0 failures
