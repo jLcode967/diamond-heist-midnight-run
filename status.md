@@ -1,5 +1,37 @@
 # Diamond Heist — Midnight Run: Alpha implementation status
 
+## November 27, 2026 — Functional Demonstration
+
+Current playable milestone: Functional Demonstration. This is technical build
+status, not a sponsor meeting record or change approval.
+
+FD-01–07 implemented in the existing Alpha-derived entry point: redundant bank
+text removed; three unarmed chase-only officers; contact/lives/respawn and
+sanctuary checkpoint; preserved screen controls; movement, victory and defeat
+audio only. The fixed city, eight starts, northern bank, real-time countdown,
+hideout and extraction labels remain. Weapons, lasers, other audio, music,
+timed difficulty and pause stay inactive; original prototype files are unchanged.
+
+Development is isolated in the FunctionalDemo checkout on branch
+functional-demo-2026-11-27. Received uncommitted Alpha work is preserved in
+b25cc4b on top of original history ad21b60. The source Alpha working tree was
+not edited. See DiamondHeist/FUNCTIONAL_DEMO_REPORT.md for provenance and Git
+resolution commands.
+
+Validation: 132 Alpha regressions + 121 FD assertions passed (253 active-build
+assertions), plus 226 retained-prototype assertions. Nine graphical captures
+were generated and inspected. All commands exited 0. System certificate and
+audio shutdown diagnostics are documented separately. Human play/listening,
+Windows launch/export checks and team/sponsor acceptance remain unverified.
+
+Documentation: current README.md/README.txt, FD verification report, prompt log
+and this technical status updated; historical Alpha report retained. External
+Scope/Design/WBS/schedule and formal PM records were not changed.
+
+Upcoming supplied milestone: Beta December 4. Priorities are manual checks,
+target-PC verification and diagnostic follow-up; future feature scheduling
+requires the team's normal process. Earlier Alpha status follows unchanged.
+
 ## November 16, 2026 — start/restart controls
 
 Implemented: Title, Won and Lost each accept Enter, Space, R, or a left-click

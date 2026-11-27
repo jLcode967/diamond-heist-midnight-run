@@ -96,3 +96,60 @@ Godot Alpha suite: zero failures, including all 12 screen/input combinations
 through viewport dispatch, negative input cases, reset state, and existing
 heist regressions. Rendered Title/Won/Lost instructions inspected. No human
 playthrough or instructor acceptance claimed. Deferred code/scenes untouched.
+
+## November 27, 2026 — Functional Demonstration work package FD-01–FD-07
+
+User supplied the complete Functional Demonstration work package: extend the
+current Alpha, preserve its eight starts/controls/city/heist flow, remove duplicate
+bank text, add three chase-only police, sanctuary/contact/respawn, preserve
+screens, integrate only movement/win/defeat audio, verify, document and commit
+locally. No deferred combat/lasers/other sounds, scope expansion, external PM
+edits, invented hours or sponsor acceptance were authorized.
+
+Inspection found that this workspace was the old prototype. The actual Alpha
+was in sibling DiamondHeist (Alpha), on master at ad21b60 with legitimate
+uncommitted work. Read parent AGENTS.md, scripts/scenes/tests/docs and current
+external Scope/Design read-only. Created an isolated FunctionalDemo clone with
+the original history, overlaid the received Alpha files, ran 132 baseline
+assertions successfully, and preserved that state in b25cc4b on today's actual
+date. The source Alpha folder and existing prototype workspace were not edited.
+
+Before gameplay edits, mapped FD-01 to bank feedback; FD-02/03 to adapted
+chase/contact/checkpoint; FD-04 to existing controls/reset regressions; FD-05–07
+to three isolated cues, followed by integrated checks and documentation/commit.
+
+Outcomes/provenance:
+
+- FD-01: removed only the redundant bank-side draw label; HUD/marker/interaction
+  and extraction behavior retained.
+- FD-02: adapted existing AStarGrid2D paths, three valid spawns and base speeds;
+  reused collision/zone weights; adapted artwork without weapons. Gun/siren
+  calls and timed escalation are not part of the active loop.
+- FD-03: adapted original sanctuary graphics/protection and respawn rules to the
+  Alpha's actual randomized initial spawn, preserving diamond/countdown and
+  adding three-second immunity and final-life defeat. HUD now uses actual lives.
+- FD-04: retained existing Title/Won/Lost input logic and reset new state/audio.
+  Lost displays BUSTED with the timeout or police cause. No optional win stats.
+- FD-05/06: adapted original generated step/win PCM; added bounded movement and
+  outcome voices, movement-state stopping and one-shot outcome lifecycle.
+- FD-07: no dedicated defeat cue existed; implemented a new descending PCM cue
+  and used it for timeout and last-life defeat, once per event.
+- Added FD tests and nine-stage graphical fixture. Original prototype, original
+  scope file, historic reports/assets and previous log entries remain intact.
+
+Verification: 132 Alpha regressions and 121 FD assertions pass; 226 independent
+retained-prototype assertions also pass, all exit 0. Nine graphical captures
+generated and inspected. No failing gameplay assertions observed. Audio fixture
+shutdown emitted a six-resource warning in Alpha regressions; queued teardown
+and a short wait did not eliminate it, and the ineffective wait was removed.
+The unchanged prototype still emits its 16-resource warning; FD tests/graphical
+run did not report leaks. Certificate-store diagnostics remain in headless runs.
+
+Learning points/limits: adapt movement separately from prototype update_cops,
+which starts guns/siren; do not invoke the prototype's seven-effect initialization
+for a three-cue milestone; store the randomized initial position for respawn;
+test lifecycle as well as playback. Playback logic/PCM are verified, but human
+hearing, game feel, actual demonstration-PC launch/export and formal acceptance
+remain pending. Manual checklist and detailed traceability are in
+DiamondHeist/FUNCTIONAL_DEMO_REPORT.md. No external dependencies installed, no
+sub-agents used, no push performed, no formal PM documents modified.

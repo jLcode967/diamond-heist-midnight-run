@@ -1,6 +1,6 @@
 extends "res://game.gd"
-## Alpha reuses the original art and swept collision helpers. The full game
-## remains in game.gd / full_game.tscn; no deferred systems are started here.
+## Functional Demonstration extends the received Alpha in place. Original
+## prototype behavior remains in game.gd / full_game.tscn, not in the active loop.
 
 const ALPHA_BANK := Vector2(1.7, 1.7)
 const BANK_ZONE := Rect2(ALPHA_BANK - Vector2(1.3, 1.3), Vector2(2.6, 2.6))
@@ -9,23 +9,36 @@ const SPAWNS := [Vector2(2, 6), Vector2(6, 6), Vector2(10, 6),
 	Vector2(10, 14), Vector2(14, 14)]
 const INTERACTION_RANGE := 1.5
 var extraction_active := false
+var initial_spawn := Vector2.ZERO
+var functional_audio: Node
 
 func _ready() -> void:
 	build_city()
+	functional_audio = load("res://functional_audio.gd").new()
+	add_child(functional_audio)
 	reset_game()
 	state = "title"
 
 func build_city() -> void:
-	# Retain the fixed original footprints; the open center is ordinary street.
-	buildings.clear()
-	for x in [3, 7, 11, 15, 19]:
-		for y in [3, 7, 11, 15, 19]:
-			var block := Rect2(x, y, 1.8, 1.8)
-			if block.get_center().distance_to(SAFE) > 4.1 and block.get_center().distance_to(HOME) > 2.6:
-				buildings.append(block)
+	# Reuse identical footprints plus guarded AStarGrid2D navigation/zone costs.
+	super.build_city()
 
 func reset_game() -> void:
 	player = SPAWNS.pick_random()
+	initial_spawn = player
+	assert(valid_cop_spawns(), "Three officers require clear street spawns.")
+	cops.assign(COP_STARTS)
+	checkpoint = false
+	immunity = 0.0
+	alarm_time = 0.0
+	# Weapon state stays empty; prototype gun/audio initialization is never called.
+	bullets.clear()
+	shot_cooldowns.clear()
+	aim_timers.clear()
+	aim_targets.clear()
+	muzzle_flashes.clear()
+	if functional_audio != null:
+		functional_audio.reset_session()
 	diamond = false
 	extraction_active = false
 	lives = 3
@@ -46,7 +59,28 @@ func interact() -> void:
 		extraction_active = false
 		state = "won"
 		message = "Diamond delivered. Heist complete!"
+		functional_audio.play_result(true)
 	queue_redraw()
+
+func lose_game(reason: String) -> void:
+	if state != "playing":
+		return
+	extraction_active = false
+	state = "lost"
+	message = reason
+	functional_audio.play_result(false)
+
+func catch_player(cause: String = "The police caught you.") -> void:
+	if state != "playing" or not extraction_active or immunity > 0.0 or in_safe_zone(player):
+		return
+	lives -= 1
+	functional_audio.stop_movement()
+	if lives <= 0:
+		lose_game(cause + " No lives remaining.")
+	else:
+		player = SAFE if checkpoint else initial_spawn
+		immunity = 3.0
+		message = "One life lost. Diamond retained. Respawn protection: 3 seconds."
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
@@ -67,26 +101,82 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 func _process(delta: float) -> void:
 	if state != "playing":
+		functional_audio.stop_movement()
 		return
 	elapsed += delta
+	immunity = maxf(0.0, immunity - delta)
 	var input := Vector2(
 		float(Input.is_physical_key_pressed(KEY_D) or Input.is_physical_key_pressed(KEY_RIGHT)) - float(Input.is_physical_key_pressed(KEY_A) or Input.is_physical_key_pressed(KEY_LEFT)),
 		float(Input.is_physical_key_pressed(KEY_S) or Input.is_physical_key_pressed(KEY_DOWN)) - float(Input.is_physical_key_pressed(KEY_W) or Input.is_physical_key_pressed(KEY_UP)))
 	var direction := Vector2(input.x + input.y, input.y - input.x).normalized()
 	var speed := 3.7 if Input.is_physical_key_pressed(KEY_SHIFT) else 2.8
+	var old_pos := player
 	player = move_actor(player, direction * speed * minf(delta, 0.05))
+	functional_audio.update_movement(player.distance_to(old_pos) > 0.001, speed > 2.8, delta)
+	if in_safe_zone(player) and not checkpoint:
+		checkpoint = true
+		message = "SANCTUARY checkpoint activated. Police cannot enter; the escape countdown continues."
 	# Use real elapsed time for extraction, even if a slow frame caps movement.
 	if extraction_active:
+		alarm_time += delta
 		remaining = maxf(0.0, remaining - delta)
 		if remaining <= 0.0:
-			extraction_active = false
-			state = "lost"
-			message = "TIME EXPIRED"
+			lose_game("TIME EXPIRED: the escape countdown reached zero.")
+		else:
+			update_cops(minf(delta, 0.05))
 	queue_redraw()
+
+func update_cops(delta: float) -> void:
+	# Chase only. Never call super.update_cops(): it activates guns and sirens.
+	if state != "playing" or not extraction_active:
+		return
+	for i in cops.size():
+		var cop := cops[i]
+		var target := player
+		if in_safe_zone(player):
+			target = SAFE + Vector2.from_angle(float(i) * TAU / cops.size()) * 3.0
+		var path := cop_path(cop, target)
+		if path.is_empty():
+			continue
+		var waypoint := target
+		if path.size() > 1:
+			waypoint = Vector2(path[1]) + Vector2(0.5, 0.5)
+		# Preserve prototype base speeds. Its timed difficulty escalation is deferred.
+		var speed := COP_SPEED + float(i) * 0.12
+		var next := move_actor(cop, cop.direction_to(waypoint) * minf(speed * delta, cop.distance_to(waypoint)))
+		if next.distance_to(SAFE) < COP_EXCLUSION_RADIUS:
+			next = SAFE + SAFE.direction_to(next) * COP_EXCLUSION_RADIUS
+		cops[i] = next
+		if next.distance_to(player) < 0.65:
+			catch_player()
+			if state != "playing":
+				break
+
+func laser_active(_index: int) -> bool:
+	# Retained prototype hazard data must not become an active FD hazard.
+	return false
+
+func draw_actor(pos: Vector2, cop: bool, index: int = 0) -> void:
+	if not cop:
+		super.draw_actor(pos, false, index)
+		return
+	# Adapt the same police artwork and bobbing, omitting weapons/aim/muzzle flashes.
+	var screen := iso(pos)
+	var bob := sin(elapsed * 12.0 + index) * 1.5
+	draw_ellipse_shadow(screen)
+	draw_line(screen + Vector2(-4, -6), screen + Vector2(-5, 0), Color("101827"), 4)
+	draw_line(screen + Vector2(4, -6), screen + Vector2(5, 0), Color("101827"), 4)
+	draw_rect(Rect2(screen + Vector2(-8, -21 + bob), Vector2(16, 15)), Color("3b82f6"))
+	draw_circle(screen + Vector2(0, -26 + bob), 7, Color("efc8a1"))
+	draw_rect(Rect2(screen + Vector2(-8, -33 + bob), Vector2(16, 6)), Color("172554"))
+	draw_circle(screen + Vector2(4, -17 + bob), 2, GOLD)
+	draw_circle(screen + Vector2(-10, -25), 3, Color("ef4444") if sin(elapsed * 10 + index) > 0 else CYAN)
 
 func interaction_prompt() -> String:
 	if state != "playing":
 		return message
+	if in_safe_zone(player):
+		return "SANCTUARY: checkpoint saved. Police cannot enter. The escape countdown continues."
 	if player.distance_to(ALPHA_BANK) < INTERACTION_RANGE and not diamond:
 		return "Press E to acquire the diamond and start the 150-second escape countdown."
 	if player.distance_to(HOME) < INTERACTION_RANGE:
@@ -103,8 +193,8 @@ func extraction_status() -> String:
 func draw_hud() -> void:
 	draw_rect(Rect2(0, 0, 1200, 96), Color("101b30"))
 	label_at("DIAMOND HEIST", Vector2(34, 40), 28, Color.WHITE)
-	label_at("MIDNIGHT RUN / ALPHA / DJGames", Vector2(35, 66), 13, CYAN)
-	label_at("LIVES: 3", Vector2(440, 35), 18, Color("fda4af"))
+	label_at("MIDNIGHT RUN / FUNCTIONAL DEMO / DJGames", Vector2(35, 66), 11, CYAN)
+	label_at("LIVES: " + str(lives), Vector2(440, 35), 18, Color("fda4af"))
 	label_at("DIAMOND: " + ("Acquired" if diamond else "Not Acquired"), Vector2(440, 65), 16, CYAN)
 	var seconds := ceili(remaining)
 	label_at("ESCAPE: %02d:%02d" % [seconds / 60, seconds % 60], Vector2(810, 36), 24, GOLD)
@@ -121,8 +211,8 @@ func draw_overlay() -> void:
 		title = "HEIST COMPLETE"
 		subtitle = "Diamond delivered!"
 	elif state == "lost":
-		title = "TIME EXPIRED"
-		subtitle = "The escape countdown reached zero."
+		title = "BUSTED"
+		subtitle = message
 	label_at(title, Vector2(600, 355), 36, GREEN if state == "won" else GOLD, true)
 	label_at(subtitle, Vector2(600, 401), 20, Color.WHITE, true)
 	label_at("ENTER / SPACE / R or LEFT CLICK anywhere to " + ("start" if state == "title" else "restart"), Vector2(600, 447), 18, CYAN, true)
@@ -145,8 +235,11 @@ func _draw() -> void:
 	label_at("BANK", iso(ALPHA_BANK) + Vector2(0, -43), 20, GOLD, true)
 	if not diamond:
 		draw_diamond(iso(ALPHA_BANK) + Vector2(0, -14 + sin(elapsed * 3) * 3), 1.15)
-	else:
-		label_at("DIAMOND ACQUIRED", iso(ALPHA_BANK) + Vector2(0, -13), 14, Color("fb7185"), true)
+	for r in [1.8, 1.6]:
+		ring(SAFE, r, GREEN if r == 1.8 else Color("24574c"), 3)
+	label_at("+", iso(SAFE) + Vector2(0, 8), 35, GREEN, true)
+	label_at("SANCTUARY", iso(SAFE) + Vector2(0, -47), 17, GREEN, true)
+	label_at("POLICE CANNOT ENTER", iso(SAFE) + Vector2(0, -29), 11, GREEN, true)
 	label_at("HIDEOUT", iso(HOME) + Vector2(0, -29), 19, GREEN, true)
 	label_at("E  /  DELIVER", iso(HOME) + Vector2(0, -10), 11, GREEN, true)
 	var objects: Array[Dictionary] = []
@@ -155,6 +248,8 @@ func _draw() -> void:
 	for i in buildings.size():
 		objects.append({"depth": iso(buildings[i].get_center()).y, "order": objects.size(), "kind": "building", "index": i})
 	objects.append({"depth": iso(player).y, "order": objects.size(), "kind": "player", "index": 0})
+	for i in cops.size():
+		objects.append({"depth": iso(cops[i]).y, "order": objects.size(), "kind": "cop", "index": i})
 	objects.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		if a.depth == b.depth:
 			# Buildings first at equal depth, then actors in a fixed order.

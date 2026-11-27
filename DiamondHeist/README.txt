@@ -16,6 +16,28 @@ Original full game: open full_game.tscn and press F6.
 HISTORICAL FULL-GAME README (does not describe active Alpha):
 ----------------------------------------------------------
 DIAMOND HEIST - MIDNIGHT RUN
+CURRENT PLAYABLE MILESTONE: Functional Demonstration, November 27, 2026
+Team: DJGames. Engine: Godot 4. Target: Windows PC.
+
+Use README.md for current setup, controls, FD features and deferred systems.
+Use FUNCTIONAL_DEMO_REPORT.md for requirement/test evidence and manual checks.
+
+Enter/Space/R/left-click anywhere: start from Title or restart from Won/Lost.
+WASD/arrows: move. Shift: sprint. E: acquire/deliver. R: restart during play.
+
+FD includes three unarmed chase-only police, contact/life loss, sanctuary and
+checkpoint respawn with three-second protection, and movement/win/defeat cues.
+No police shooting, lasers, other SFX, music, audio toggles or pause are active.
+The Alpha's eight randomized street starts, northern bank, 150-second real-time
+countdown, southern hideout and four extraction-status labels are retained.
+
+Import this folder's project.godot and press F5, or use Play.cmd if its neighboring
+engine installation exists. Test commands are documented in README.md.
+Manual play/audio assessment and final standalone Windows export remain pending.
+
+HISTORICAL PROTOTYPE NOTES BELOW (NOT THE ACTIVE FD CONTROLS/FEATURES)
+The following earlier documentation is retained for development provenance.
+It describes full_game.tscn and earlier milestones; it is not the FD feature list.
 
 Double-click Play.cmd to play using the Godot engine in the parent folder.
 To edit: import project.godot in Godot 4, then press F5.

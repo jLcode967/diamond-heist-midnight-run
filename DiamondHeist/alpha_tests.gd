@@ -166,10 +166,16 @@ func run() -> void:
 		key(game, code)
 	game.player = game.SAFE
 	game._process(1.0)
-	check(game.state == "playing" and game.lives == 3 and not game.checkpoint
-		and game.cops.is_empty() and game.bullets.is_empty() and game.sound_players.is_empty()
-		and game.get_child_count() == 0, "No active police, damage, checkpoint, pause or audio systems")
-	game.free()
+	# FD deliberately enables police/checkpoint and three audio types. Preserve
+	# the Alpha input negatives and explicitly check the still-deferred systems.
+	check(game.state == "playing" and game.lives == 3 and game.checkpoint
+		and game.cops.size() == 3 and game.bullets.is_empty() and game.sound_players.is_empty()
+		and game.music == null and game.functional_audio.effects.size() == 3,
+		"FD enables only police/checkpoint/audio; pause, toggles, music and weapons stay deferred")
+	game.functional_audio.reset_session()
+	game.queue_free()
+	await process_frame
+	await process_frame
 	print("ALPHA RESULT: %d failures" % failures)
 	quit(0 if failures == 0 else 1)
 
