@@ -15,8 +15,8 @@ timed difficulty and pause stay inactive; original prototype files are unchanged
 Development is isolated in the FunctionalDemo checkout on branch
 functional-demo-2026-11-27. Received uncommitted Alpha work is preserved in
 b25cc4b on top of original history ad21b60. The source Alpha working tree was
-not edited. See DiamondHeist/FUNCTIONAL_DEMO_REPORT.md for provenance and Git
-resolution commands.
+not edited. FD implementation/evidence is committed as 1fab9ba. See
+DiamondHeist/FUNCTIONAL_DEMO_REPORT.md for provenance and Git resolution commands.
 
 Validation: 132 Alpha regressions + 121 FD assertions passed (253 active-build
 assertions), plus 226 retained-prototype assertions. Nine graphical captures

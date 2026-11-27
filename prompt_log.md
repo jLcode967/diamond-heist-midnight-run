@@ -153,3 +153,8 @@ hearing, game feel, actual demonstration-PC launch/export and formal acceptance
 remain pending. Manual checklist and detailed traceability are in
 DiamondHeist/FUNCTIONAL_DEMO_REPORT.md. No external dependencies installed, no
 sub-agents used, no push performed, no formal PM documents modified.
+
+Git outcome: received Alpha preservation b25cc4b; verified Functional
+Demonstration implementation/evidence 1fab9ba7b01d0b0713dff5fad110dbbcb69f014b.
+The final documentation-only reference update preserves both commits and adds
+no gameplay changes. Branch: functional-demo-2026-11-27 in this isolated checkout.

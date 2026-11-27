@@ -193,8 +193,12 @@ touch support and saves. Deferred source and assets remain available separately.
 ## Git record and Beta follow-up
 
 Historical prototype: `ad21b60`. Received Alpha preservation: `b25cc4b`.
-Development branch: `functional-demo-2026-11-27`. The FD implementation/evidence
-commit is recorded in the final handoff and resolved with:
+Development branch: `functional-demo-2026-11-27`.
+**FD implementation and evidence commit:
+`1fab9ba7b01d0b0713dff5fad110dbbcb69f014b`** —
+`Implement FD-01 through FD-07 on preserved Alpha baseline`.
+A subsequent documentation-only commit records this exact reference without
+rewriting the implementation commit. Resolve the implementation and tree state with:
 
 ```text
 git log -1 --format="%H %s" -- DiamondHeist/alpha.gd
