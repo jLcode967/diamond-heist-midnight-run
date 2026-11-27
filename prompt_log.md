@@ -56,3 +56,43 @@ placement and inspected before/after graphical renders. Both graphical runs exit
 successfully; the headless suite passed all 226 assertions. Evidence is recorded
 in verification/RESULTS.md and depth-tests.log. Synchronized the scope's rendering
 description. No sub-agents were used.
+
+
+## Alpha simplification - November 15, 2026
+
+User requested inspection, Git recovery, and an isolated playable Alpha for
+DJGames: random street spawn -> bank -> E pickup -> 150-second timer -> hideout
+-> E delivery -> victory; expiry loses. Preserve deferred sources/assets and
+three lives. Inspected implementation and ran original tests. Saved baseline
+ad21b60 before editing. Added alpha.gd and retained full_game.tscn; redirected
+original tests/preview to full game. Added Alpha tests and rendered captures.
+Actual results and manual checklist: DiamondHeist/ALPHA_REPORT.md. No sub-agents
+used and no human playthrough claimed.
+
+## Targeted Alpha follow-up — northern bank and extraction labels
+
+User requested restoration of the northern bank and Inactive/Active/Complete/
+Failed extraction labels, preserving all other working Alpha behavior. Reviewed
+the uncommitted Alpha files without replacing existing work. Restored bank center
+to (1.7, 1.7), derived its ground marker from the same coordinate used for pickup,
+and derived terminal labels from existing won/lost state without changing timer
+or movement logic. Added targeted tests for marker alignment, rejecting the old
+pickup location, all eight spawn-to-bank-to-hideout routes, status labels and
+preserved victory time. Godot Alpha tests passed with zero failures and graphical
+captures were regenerated and inspected. Human game feel remains unverified.
+
+
+## November 16, 2026 ? Alpha start/restart controls
+
+User requested Enter, Space, R and left-click from Title/Won/Lost, updated
+screen instructions and README.md, and Alpha regression verification without
+new gameplay or deferred-system changes. Existing Alpha edits remained
+uncommitted and were preserved. Added the minimal Title state/overlay, enabled
+all four inputs on all three screens, retained gameplay R, and documented the
+controls in DiamondHeist/README.md and README.txt. Updated Alpha report and
+local status.md. Relevant requirements: AL-06 through AL-12 session reset and
+heist-flow preservation; movement/collision AL-03 through AL-05 unchanged.
+Godot Alpha suite: zero failures, including all 12 screen/input combinations
+through viewport dispatch, negative input cases, reset state, and existing
+heist regressions. Rendered Title/Won/Lost instructions inspected. No human
+playthrough or instructor acceptance claimed. Deferred code/scenes untouched.

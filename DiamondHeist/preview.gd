@@ -11,7 +11,7 @@ func capture() -> void:
 		await capture_audit()
 		return
 	root.size = Vector2i(1200, 840)
-	var game = load("res://main.tscn").instantiate()
+	var game = load("res://full_game.tscn").instantiate()
 	root.add_child(game)
 	game.reset_game()
 	game.player = Vector2(6, 10)
@@ -32,7 +32,7 @@ func capture() -> void:
 func capture_audit() -> void:
 	root.size = Vector2i(1200, 840)
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://verification"))
-	var game = load("res://main.tscn").instantiate()
+	var game = load("res://full_game.tscn").instantiate()
 	root.add_child(game)
 	game.set_process(false)
 	game.music.set_process(false)
@@ -71,7 +71,7 @@ func capture_audit() -> void:
 func capture_depth_audit() -> void:
 	root.size = Vector2i(1200, 840)
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://verification"))
-	var game = load("res://main.tscn").instantiate()
+	var game = load("res://full_game.tscn").instantiate()
 	root.add_child(game)
 	game.set_process(false)
 	game.music.set_process(false)

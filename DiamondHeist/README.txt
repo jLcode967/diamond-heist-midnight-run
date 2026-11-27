@@ -1,3 +1,20 @@
+CURRENT ALPHA - November 15, 2026
+
+Import project.godot in Godot 4 and press F5. main.tscn opens the Alpha Title.
+WASD / arrows: move; hold Shift: sprint; E: acquire/deliver; R: restart.
+On Title, Won and Lost: Enter, Space, R or left-click anywhere starts/restarts.
+During play: R restarts; Enter, Space and mouse clicks preserve the current run.
+See README.md for the current Alpha controls.
+Find the northern BANK, press E near the diamond, then reach the southern
+HIDEOUT and press E within 150 seconds. Lives remain at three. Each session
+chooses one of eight fixed street starts; the city remains fixed.
+Police, lasers, damage, checkpoint, audio and pause are disconnected from Alpha.
+See ALPHA_REPORT.md for actual validation, manual checks and known limits.
+Run Alpha tests: godot --headless --path . --script res://alpha_tests.gd
+Original full game: open full_game.tscn and press F6.
+
+HISTORICAL FULL-GAME README (does not describe active Alpha):
+----------------------------------------------------------
 DIAMOND HEIST - MIDNIGHT RUN
 
 Double-click Play.cmd to play using the Godot engine in the parent folder.

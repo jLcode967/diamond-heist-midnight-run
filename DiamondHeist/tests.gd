@@ -13,7 +13,7 @@ func _initialize() -> void:
 	call_deferred("run")
 
 func run() -> void:
-	var game = load("res://main.tscn").instantiate()
+	var game = load("res://full_game.tscn").instantiate()
 	root.add_child(game)
 	game.set_process(false)
 	game.reset_game()
