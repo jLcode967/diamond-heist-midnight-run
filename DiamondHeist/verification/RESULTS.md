@@ -68,7 +68,7 @@ Godot_v4.7.2-stable_win64_console.exe --path DiamondHeist --script res://preview
 The second command requires a graphical renderer and overwrites only the six
 named audit screenshots in this directory. The original preview.png is preserved.
 The local synchronized scope and acceptance matrix are in
-[SCOPE_STATEMENT.md](../SCOPE_STATEMENT.md); external course documents are unchanged.
+[SCOPE_STATEMENT.md, now the prototype scope reference](../PROTOTYPE_SCOPE_REFERENCE.md); external course documents are unchanged.
 
 ## Building depth-sorting repair
 

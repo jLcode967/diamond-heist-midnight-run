@@ -1,5 +1,11 @@
 # Diamond Heist — Midnight Run: synchronized scope
 
+> **Historical reference.** This November 5, 2026 document describes the
+> earlier prototype baseline. Its armed pursuit, laser and pause provisions
+> do not define the active Functional Demonstration or future Beta and release
+> requirements. See the [technical README](README.md) for the current build.
+> The original text follows, including its original dates and terminology.
+
 Baseline: November 5, 2026. This repository copy reconciles the supplied scope
 with the accepted single-level implementation and officer/perimeter repair.
 External course submission documents have not been edited.

@@ -1,3 +1,7 @@
+HISTORICAL README - Alpha, Functional Demonstration and prototype notes
+The dated instructions below are preserved for reference. For the active
+build, controls and launch instructions, use README.md in this directory.
+
 CURRENT ALPHA - November 15, 2026
 
 Import project.godot in Godot 4 and press F5. main.tscn opens the Alpha Title.
@@ -83,7 +87,7 @@ No downloads or third-party assets are required.
 
 SCOPE AND REPAIR BASELINE (November 5, 2026)
 One level, 21 buildings, one thief, one diamond, three AStarGrid2D police,
-one bank, one hideout and one sanctuary. See SCOPE_STATEMENT.md for the
+one bank, one hideout and one sanctuary. See PROTOTYPE_SCOPE_REFERENCE.md for the
 synchronized scope, acceptance matrix, milestones and remaining findings.
 There are title, pause, victory and loss overlays; the HUD includes lives,
 timer, diamond status, alert status, contextual hints and M/N/V indicators.

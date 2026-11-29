@@ -195,3 +195,14 @@ old Alpha source and Git metadata against the preserved copy. The Windows
 launcher now resolves the course Godot executable from the added folder level.
 Headless startup, both launcher paths, and the Alpha and Functional suites
 passed. No gameplay changes were made. See the archive README for cleanup.
+
+
+## Documentation cleanup - November 29, 2026
+
+Added a repository landing README and clarified which archive references are
+local. Compared both existing READMEs and kept the TXT copy as historical
+evidence because its contents differ. Renamed the November 5 prototype scope
+reference and updated the active links. Reviewed tracked files for local
+paths, generated caches, temporary files and common credential signatures.
+Retained historical logs and flagged local paths and Git author metadata
+for review before publication. Gameplay files were unchanged.

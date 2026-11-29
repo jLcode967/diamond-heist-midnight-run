@@ -2,16 +2,16 @@
 
 DJGames • Godot 4 • Windows PC
 
-**Authoritative checkout.** Develop on the local `main` branch in
-`Diamond-Heist/Diamond-Heist-DJGames`, relative to the course folder. Open
-[`DiamondHeist/project.godot`](project.godot) from this checkout. The active
+**Active build.** Open [`project.godot`](project.godot) from the active
+`Diamond-Heist-DJGames` repository. The active
 build is the Functional Demonstration with the reviewed Title and result
 screen refinements. Beta development and a standalone Windows release are
 pending.
 
 Import `project.godot` into Godot 4 and press **F5**, or double-click
-`Play.cmd` on Windows. The launcher checks the Godot installation in the course folder. For another installation, set `DIAMOND_HEIST_GODOT` to the full
-path of the Godot executable, without surrounding quotes. Godot 4.7.2 was
+`Play.cmd` on Windows. The launcher checks the local course installation. For another
+installation, set `DIAMOND_HEIST_GODOT` to the executable's full path
+without surrounding quotes. Godot 4.7.2 was
 used for consolidation verification.
 
 | Screen | Controls |
@@ -80,11 +80,11 @@ godot --path . --script res://functional_preview.gd -- res://verification/local-
 | --- | --- | --- |
 | `prototype-baseline` | `ad21b60` | Local prototype baseline recorded November 15, 2026 |
 | `alpha-preserved` | `b25cc4b` | Received Alpha working tree retrospectively preserved November 27, 2026. There is no verified contemporaneous November 17 demonstration commit. |
-| ? | `1fab9ba` | Functional Demonstration implementation, FD-01?07 |
+| — | `1fab9ba` | Functional Demonstration implementation, FD-01–07 |
 | `v0.2-functional` | `d296038` | November 27 Functional Demonstration implementation reference and recorded verification |
 
 The original Functional Demo branch remains at `d296038`. No Beta or release
-tag is assigned. The canonical checkout has no configured publishing remote.
+tag is assigned.
 
 ## Evidence and archives
 
@@ -94,13 +94,14 @@ tag is assigned. The canonical checkout has no configured publishing remote.
 - [Functional Demo report](FUNCTIONAL_DEMO_REPORT.md) and
   [Alpha report](ALPHA_REPORT.md) retain their original findings and dates.
   [Prompt log](../prompt_log.md) and [status record](../status.md) record
-  development and consolidation. The local scope file describes an earlier
-  prototype baseline.
-- The sibling [Diamond-Heist-Archives](../../Diamond-Heist-Archives/README.md) directory contains the original
-  prototype and Alpha ZIPs, a Functional Demo working-tree snapshot, and the
-  complete November 29 preservation backup as a ZIP. Its README and
-  `SHA256SUMS.txt` document provenance, verified recovery, and restoration.
-  The archive README also records the disposition of the redundant originals.
+  development and consolidation.
+- The [prototype scope reference](PROTOTYPE_SCOPE_REFERENCE.md) records the
+  November 5 prototype baseline. The [historical text README](README.txt)
+  preserves earlier setup and controls.
+- On the course workstation, the repository and local archive folder are under
+  `COMP-214 ProjMgmt/Diamond-Heist/`. The sibling `Diamond-Heist-Archives`
+  folder holds historical ZIPs, checksums, and restoration instructions.
+  It is outside this Git repository and will not be available through GitHub.
 
 Human playtesting, listening on the target Windows device, team acceptance,
 and a standalone Windows export are pending. The Alpha and prototype suites
