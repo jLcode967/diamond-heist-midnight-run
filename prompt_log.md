@@ -206,3 +206,13 @@ reference and updated the active links. Reviewed tracked files for local
 paths, generated caches, temporary files and common credential signatures.
 Retained historical logs and flagged local paths and Git author metadata
 for review before publication. Gameplay files were unchanged.
+
+
+## Consolidate historical README notes
+
+Moved the distinct Alpha and prototype notes from the former project text
+README into the Markdown README. Linked the detailed prototype scope and
+repair evidence for numeric settings and test records already documented
+there. Removed the redundant text README after consolidating its contents.
+Earlier references in dated milestone records describe the files present
+at those milestones.

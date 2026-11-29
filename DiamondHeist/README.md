@@ -95,9 +95,6 @@ tag is assigned.
   [Alpha report](ALPHA_REPORT.md) retain their original findings and dates.
   [Prompt log](../prompt_log.md) and [status record](../status.md) record
   development and consolidation.
-- The [prototype scope reference](PROTOTYPE_SCOPE_REFERENCE.md) records the
-  November 5 prototype baseline. The [historical text README](README.txt)
-  preserves earlier setup and controls.
 - On the course workstation, the repository and local archive folder are under
   `COMP-214 ProjMgmt/Diamond-Heist/`. The sibling `Diamond-Heist-Archives`
   folder holds historical ZIPs, checksums, and restoration instructions.
@@ -107,3 +104,63 @@ Human playtesting, listening on the target Windows device, team acceptance,
 and a standalone Windows export are pending. The Alpha and prototype suites
 passed with pre-existing ObjectDB shutdown warnings. See the consolidation
 verification record for counts and test details.
+
+## Historical Development Notes
+
+These notes describe earlier builds. Use the gameplay and controls above for
+the active Functional Demonstration.
+
+### Alpha groundwork
+
+The preserved Alpha worktree opened on Title and focused on stealing the
+diamond from the northern bank and delivering it to the southern hideout
+within 150 seconds. It already had eight randomized street starts and the
+core controls listed above. Lives stayed at three. Police, damage, lasers,
+checkpoints, audio, and pause were inactive. The November 27 Functional
+Demonstration added the pursuit, damage, sanctuary respawn, and audio cues
+described above. See the [Alpha report](ALPHA_REPORT.md) and
+[Functional Demonstration report](FUNCTIONAL_DEMO_REPORT.md) for the
+milestones' validation records.
+
+### November 5 prototype and repair baseline
+
+The earlier prototype remains separately playable. In the Godot editor,
+open [full_game.tscn](full_game.tscn) and press **F6**. Its title used the
+**PLAY NOW** button or Enter. Prototype-only controls included **P** or
+**Escape** to pause, **M** to toggle all audio, **N** to toggle music
+(which started off), and **V** to toggle sound effects.
+
+This build included armed pursuit, active laser gates, and a sanctuary that
+blocked officers and bullets without pausing the escape timer. Contact,
+bullets, and active lasers each cost a life. On a nonfatal hit the thief
+kept the diamond and received three seconds of protection. The default
+respawn was near the bank until the sanctuary checkpoint was activated.
+The checkpoint applied only to the current run.
+
+The [prototype scope reference](PROTOTYPE_SCOPE_REFERENCE.md) records the
+21-building layout, repaired third officer spawn at `(20, 10)`, guarded
+AStarGrid2D routing, swept collision and perimeter, pursuit speeds and
+escalation, aim warning and firing timings, and phased laser timings.
+It also records the prototype HUD, overlays, eight shared sound-effect
+players, and two adaptive music players.
+
+Godot generated the prototype's isometric art and seven sound effects.
+The offline 120 BPM soundtrack combined synth bass, arpeggios, and
+atmospheric chords. Drums and extra synths faded in during pursuit and
+intensified on high alert. Music softened in sanctuary and paused with the game. The included looping WAVs can be regenerated with
+[`audio/compose.py`](audio/compose.py). Python is only needed for
+regeneration. The build required no downloads or third-party assets.
+
+The [prototype repair results](verification/RESULTS.md) describe the
+verification and screenshots. The [older verification log](verification.log)
+predates that repair. The prototype regression command appears above.
+To reproduce the six-image scripted renderer audit, run this from the
+Godot project directory with graphical Godot:
+
+```text
+godot --path . --script res://preview.gd -- --audit
+```
+
+The audit writes to `verification/` within the project and leaves
+`preview.png` alone. It simulates Shift and movement inputs. The historical
+repair record leaves human assessment of game feel open.
