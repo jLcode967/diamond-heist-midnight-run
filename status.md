@@ -65,3 +65,12 @@ import, startup, launcher checks, 132 Alpha tests, 123 Functional assertions
 and 226 prototype tests passed. See DiamondHeist/verification/consolidation/
 for new results and the ObjectDB warnings. Human play, audio listening,
 team acceptance and Beta work are pending.
+
+
+## Current workspace paths — November 29, 2026
+
+The authoritative checkout is now Diamond-Heist-DJGames at commit 8c086bb.
+The Godot project remains at DiamondHeist/project.godot within the repository.
+Historical archives, checksums, and restoration instructions are in the
+sibling Diamond-Heist-Archives directory. The project and both launcher paths
+started headlessly after the rename, and the Alpha regression suite passed.

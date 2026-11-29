@@ -3,7 +3,7 @@
 DJGames • Godot 4 • Windows PC
 
 **Authoritative checkout.** Develop on the local `main` branch of the
-`DiamondHeist Canonical` repository. Open
+`Diamond-Heist-DJGames` repository. Open
 [`DiamondHeist/project.godot`](project.godot) from this checkout. The active
 build is the Functional Demonstration with the reviewed Title and result
 screen refinements. Beta development and a standalone Windows release are
@@ -97,16 +97,11 @@ tag is assigned. The canonical checkout has no configured publishing remote.
   [Prompt log](../prompt_log.md) and [status record](../status.md) record
   development and consolidation. The local scope file describes an earlier
   prototype baseline.
-- The sibling `DiamondHeist Preservation 2026-11-29` directory holds complete
-  backups under `repositories/DiamondHeist (Alpha)` and
-  `repositories/FunctionalDemo`, per-file SHA-256 manifests, and nearby
-  milestone evidence under `adjacent-evidence`.
-- That backup's `archives/` directory contains `DiamondHeist.zip`,
-  `DiamondHeist (Alpha).zip` and `SHA256SUMS.txt`. The first ZIP is a
-  distinct prototype snapshot with no matching Git commit established.
-  The second contains a Git repository at `ad21b60` and Alpha working files
-  that differ from the later preservation commit. The originals are in the
-  course folder alongside this checkout.
+- The sibling `Diamond-Heist-Archives` directory contains the original
+  prototype and Alpha ZIPs, a Functional Demo working-tree snapshot, and the
+  complete November 29 preservation backup as a ZIP. Its README and
+  `SHA256SUMS.txt` document provenance, verified recovery, and restoration.
+  The archive README also records the disposition of the redundant originals.
 
 Human playtesting, listening on the target Windows device, team acceptance,
 and a standalone Windows export are pending. The Alpha and prototype suites

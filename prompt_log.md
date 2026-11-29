@@ -171,3 +171,17 @@ while preserving actual chase, checkpoint, respawn and audio behavior. The
 canonical launcher and preview output paths were updated. The Alpha,
 Functional and separate prototype suites passed. New evidence is under
 DiamondHeist/verification/consolidation/. Earlier evidence was preserved.
+
+
+## Final workspace organization — November 29, 2026
+
+Renamed the canonical repository to Diamond-Heist-DJGames and organized four
+verified historical ZIPs in the sibling Diamond-Heist-Archives directory.
+Tested archive extraction, byte-for-byte recovery, Git integrity, and the
+renamed launch paths. The originals remain in place pending removal approval.
+
+The user subsequently approved removal of the four redundant originals. All
+archive ZIPs were reverified, including fresh restore and Git checks for both
+repository snapshots. The live Alpha source and Git history matched the backup;
+only three generated Godot editor caches differed. See the archive README for
+the cleanup outcome.
