@@ -185,3 +185,13 @@ archive ZIPs were reverified, including fresh restore and Git checks for both
 repository snapshots. The live Alpha source and Git history matched the backup;
 only three generated Godot editor caches differed. See the archive README for
 the cleanup outcome.
+
+
+## Grouped workspace relocation - November 29, 2026
+
+Moved the active repository and verified archives into the new Diamond-Heist
+parent. Confirmed archive hashes, performed restore tests, and compared the
+old Alpha source and Git metadata against the preserved copy. The Windows
+launcher now resolves the course Godot executable from the added folder level.
+Headless startup, both launcher paths, and the Alpha and Functional suites
+passed. No gameplay changes were made. See the archive README for cleanup.

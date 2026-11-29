@@ -74,3 +74,11 @@ The Godot project remains at DiamondHeist/project.godot within the repository.
 Historical archives, checksums, and restoration instructions are in the
 sibling Diamond-Heist-Archives directory. The project and both launcher paths
 started headlessly after the rename, and the Alpha regression suite passed.
+
+
+## Grouped workspace - November 29, 2026
+
+The active Git root is Diamond-Heist/Diamond-Heist-DJGames, relative to the
+COMP-214 course folder. The Godot entry point is DiamondHeist/project.godot
+inside that checkout. Verified archives and verification logs are in the
+adjacent Diamond-Heist-Archives directory under Diamond-Heist.

@@ -1,7 +1,7 @@
 @echo off
 setlocal
 set "godot_engine=%DIAMOND_HEIST_GODOT%"
-if not defined godot_engine set "godot_engine=%~dp0..\..\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-stable_win64.exe"
+if not defined godot_engine set "godot_engine=%~dp0..\..\..\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-stable_win64.exe"
 if exist "%godot_engine%" (
     start "" "%godot_engine%" --path "%~dp0." %*
     exit /b

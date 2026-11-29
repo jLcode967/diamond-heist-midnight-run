@@ -2,16 +2,15 @@
 
 DJGames • Godot 4 • Windows PC
 
-**Authoritative checkout.** Develop on the local `main` branch of the
-`Diamond-Heist-DJGames` repository. Open
+**Authoritative checkout.** Develop on the local `main` branch in
+`Diamond-Heist/Diamond-Heist-DJGames`, relative to the course folder. Open
 [`DiamondHeist/project.godot`](project.godot) from this checkout. The active
 build is the Functional Demonstration with the reviewed Title and result
 screen refinements. Beta development and a standalone Windows release are
 pending.
 
 Import `project.godot` into Godot 4 and press **F5**, or double-click
-`Play.cmd` on Windows. The launcher checks the adjacent course engine
-installation. For another installation, set `DIAMOND_HEIST_GODOT` to the full
+`Play.cmd` on Windows. The launcher checks the Godot installation in the course folder. For another installation, set `DIAMOND_HEIST_GODOT` to the full
 path of the Godot executable, without surrounding quotes. Godot 4.7.2 was
 used for consolidation verification.
 
@@ -97,7 +96,7 @@ tag is assigned. The canonical checkout has no configured publishing remote.
   [Prompt log](../prompt_log.md) and [status record](../status.md) record
   development and consolidation. The local scope file describes an earlier
   prototype baseline.
-- The sibling `Diamond-Heist-Archives` directory contains the original
+- The sibling [Diamond-Heist-Archives](../../Diamond-Heist-Archives/README.md) directory contains the original
   prototype and Alpha ZIPs, a Functional Demo working-tree snapshot, and the
   complete November 29 preservation backup as a ZIP. Its README and
   `SHA256SUMS.txt` document provenance, verified recovery, and restoration.
