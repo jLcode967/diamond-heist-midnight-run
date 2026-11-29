@@ -2,13 +2,21 @@ extends SceneTree
 ## Scripted FD captures. These setups are not human playthrough evidence.
 
 var failed := false
+var output_directory := "user://functional-preview"
 
 func _initialize() -> void:
 	call_deferred("capture")
 
 func capture() -> void:
 	root.size = Vector2i(1200, 840)
-	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://verification/functional"))
+	var args := OS.get_cmdline_user_args()
+	if not args.is_empty():
+		output_directory = args[0]
+	var error := DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(output_directory))
+	if error != OK:
+		push_error("Cannot create capture directory: " + output_directory)
+		quit(1)
+		return
 	var game = load("res://main.tscn").instantiate()
 	root.add_child(game)
 	game.set_process(false)
@@ -59,7 +67,7 @@ func save_frame(game, stage: String) -> void:
 	game.queue_redraw()
 	await process_frame
 	await RenderingServer.frame_post_draw
-	var result := root.get_texture().get_image().save_png("res://verification/functional/%s.png" % stage)
+	var result := root.get_texture().get_image().save_png(output_directory.path_join(stage + ".png"))
 	if result != OK:
 		failed = true
 		push_error("Failed to save FD capture: " + stage)

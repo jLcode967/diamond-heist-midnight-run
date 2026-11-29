@@ -32,6 +32,7 @@ func run() -> void:
 	check(game.state == "title", "FD-04: entry point still opens Title")
 	check(game.buildings.size() == 21 and game.SPAWNS.size() == 8,
 		"Alpha city and eight spawn choices remain unchanged")
+	test_title_is_inactive(game)
 	test_pickup_and_screens(game)
 	test_police(game)
 	test_checkpoint_and_damage(game)
@@ -45,6 +46,26 @@ func run() -> void:
 	print("FUNCTIONAL RESULT: %d failures / %d assertions" % [failures, assertions])
 	quit(0 if failures == 0 else 1)
 
+func test_title_is_inactive(game) -> void:
+	check(game.initial_spawn == Vector2.ZERO and not game.functional_audio.movement.playing,
+		"Title waits for a start input before selecting a spawn and stays silent")
+	# Even overlapping actors and movement input must leave Title inactive.
+	var position := Vector2(6, 10)
+	game.player = position
+	game.cops.assign(game.COP_STARTS)
+	game.cops[0] = position
+	var cops_before: Array = game.cops.duplicate()
+	game.extraction_active = true
+	key(KEY_D, true)
+	game._process(0.05)
+	game.update_cops(0.05)
+	game.catch_player()
+	key(KEY_D, false)
+	check(game.state == "title" and game.player == position and game.cops == cops_before
+		and game.lives == 3 and game.remaining == 150.0 and game.elapsed == 0.0
+		and not game.functional_audio.movement.playing,
+		"Title blocks movement, pursuit, collision damage, countdown and footsteps")
+
 func test_pickup_and_screens(game) -> void:
 	game.reset_game()
 	acquire(game)
@@ -55,12 +76,16 @@ func test_pickup_and_screens(game) -> void:
 		"FD-01: redundant red bank acquisition/alarm draw is absent")
 	game._process(1.0)
 	check(game.remaining == 149.0, "Alpha real elapsed-time countdown retained")
+	game.player = Vector2(6, 10)
+	game.catch_player()
+	game._process(65.25)
 	game.player = game.HOME
 	game.interact()
 	var saved_time: float = game.remaining
 	game._process(10.0)
-	check(game.state == "won" and game.extraction_status() == "Complete" and game.remaining == saved_time,
-		"FD-01/04: delivery wins and preserves remaining time")
+	check(game.state == "won" and game.extraction_status() == "Complete" and game.remaining == saved_time
+		and game.lives == 2 and game.escape_time_text() == "01:24",
+		"FD-01/04: delivery preserves actual lives and time in MM:SS")
 	for state in ["title", "won", "lost"]:
 		game.state = state
 		var pos: Vector2 = game.player
@@ -70,7 +95,9 @@ func test_pickup_and_screens(game) -> void:
 	game.reset_game()
 	acquire(game)
 	game._process(150.0)
-	check(game.state == "lost" and game.extraction_status() == "Failed", "FD-04: timeout still loses")
+	check(game.state == "lost" and game.extraction_status() == "Failed" and game.lives == 3
+		and game.remaining == 0.0 and game.message.contains("TIME EXPIRED"),
+		"FD-04: timeout shows the time-expired reason even with lives remaining")
 	game.player = game.HOME
 	game.interact()
 	check(game.state == "lost", "FD-04: delivery after defeat is rejected")
@@ -216,7 +243,8 @@ func test_checkpoint_and_damage(game) -> void:
 	game.immunity = 0.0
 	game.catch_player()
 	check(game.state == "lost" and game.lives == 0 and not game.extraction_active
-		and game.extraction_status() == "Failed" and game.message.contains("No lives"),
+		and game.extraction_status() == "Failed" and game.remaining > 0.0
+		and game.message.contains("The police caught you. No lives remaining."),
 		"FD-03/04: third life lost triggers Lost with correct reason")
 	game.reset_game()
 	check(game.SPAWNS.has(game.player) and game.initial_spawn == game.player and game.lives == 3

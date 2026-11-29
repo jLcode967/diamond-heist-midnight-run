@@ -158,3 +158,16 @@ Git outcome: received Alpha preservation b25cc4b; verified Functional
 Demonstration implementation/evidence 1fab9ba7b01d0b0713dff5fad110dbbcb69f014b.
 The final documentation-only reference update preserves both commits and adds
 no gameplay changes. Branch: functional-demo-2026-11-27 in this isolated checkout.
+
+
+## Canonical repository consolidation ? November 29, 2026
+
+The team requested full backups, a canonical checkout from the nested
+Functional Demo repository, review of the separate screen patches, verified
+milestone tags, regression checks and a local consolidation commit. Both
+repositories and archives were copied and hash-verified before changes.
+The Functional Demo screen patch supplied the applicable Alpha improvements
+while preserving actual chase, checkpoint, respawn and audio behavior. The
+canonical launcher and preview output paths were updated. The Alpha,
+Functional and separate prototype suites passed. New evidence is under
+DiamondHeist/verification/consolidation/. Earlier evidence was preserved.

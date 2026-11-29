@@ -8,6 +8,9 @@ const SPAWNS := [Vector2(2, 6), Vector2(6, 6), Vector2(10, 6),
 	Vector2(14, 6), Vector2(18, 6), Vector2(6, 10),
 	Vector2(10, 14), Vector2(14, 14)]
 const INTERACTION_RANGE := 1.5
+const STARTING_LIVES := 3
+const ESCAPE_SECONDS := 150.0
+const SCREEN_PANEL := Color("101b30")
 var extraction_active := false
 var initial_spawn := Vector2.ZERO
 var functional_audio: Node
@@ -16,8 +19,6 @@ func _ready() -> void:
 	build_city()
 	functional_audio = load("res://functional_audio.gd").new()
 	add_child(functional_audio)
-	reset_game()
-	state = "title"
 
 func build_city() -> void:
 	# Reuse identical footprints plus guarded AStarGrid2D navigation/zone costs.
@@ -41,8 +42,8 @@ func reset_game() -> void:
 		functional_audio.reset_session()
 	diamond = false
 	extraction_active = false
-	lives = 3
-	remaining = 150.0
+	lives = STARTING_LIVES
+	remaining = ESCAPE_SECONDS
 	elapsed = 0.0
 	state = "playing"
 	message = "Reach the northern BANK. Press E nearby to acquire the diamond."
@@ -69,6 +70,7 @@ func lose_game(reason: String) -> void:
 	state = "lost"
 	message = reason
 	functional_audio.play_result(false)
+	queue_redraw()
 
 func catch_player(cause: String = "The police caught you.") -> void:
 	if state != "playing" or not extraction_active or immunity > 0.0 or in_safe_zone(player):
@@ -191,34 +193,53 @@ func extraction_status() -> String:
 	return "Active" if extraction_active else "Inactive"
 
 func draw_hud() -> void:
-	draw_rect(Rect2(0, 0, 1200, 96), Color("101b30"))
+	draw_rect(Rect2(0, 0, 1200, 96), SCREEN_PANEL)
 	label_at("DIAMOND HEIST", Vector2(34, 40), 28, Color.WHITE)
 	label_at("MIDNIGHT RUN / FUNCTIONAL DEMO / DJGames", Vector2(35, 66), 11, CYAN)
 	label_at("LIVES: " + str(lives), Vector2(440, 35), 18, Color("fda4af"))
 	label_at("DIAMOND: " + ("Acquired" if diamond else "Not Acquired"), Vector2(440, 65), 16, CYAN)
-	var seconds := ceili(remaining)
-	label_at("ESCAPE: %02d:%02d" % [seconds / 60, seconds % 60], Vector2(810, 36), 24, GOLD)
+	label_at("ESCAPE: " + escape_time_text(), Vector2(810, 36), 24, GOLD)
 	label_at("EXTRACTION: " + extraction_status(), Vector2(810, 65), 16, GREEN)
 	draw_rect(Rect2(30, 730, 1140, 80), Color("132239"))
 	label_at(interaction_prompt(), Vector2(50, 759), 16, Color.WHITE)
 	label_at("WASD / ARROWS  Move       SHIFT (hold)  Sprint       E  Acquire / deliver       R  Restart", Vector2(50, 790), 14, Color("9fb3cc"))
 
+func escape_time_text() -> String:
+	var seconds := ceili(remaining)
+	return "%02d:%02d" % [seconds / 60, seconds % 60]
+
+func draw_title_screen() -> void:
+	draw_rect(Rect2(200, 150, 800, 540), SCREEN_PANEL)
+	label_at("DIAMOND HEIST — MIDNIGHT RUN", Vector2(600, 231), 36, GOLD, true)
+	label_at("Steal the diamond, evade the police, and reach the hideout.", Vector2(600, 278), 22, Color.WHITE, true)
+	label_at("Start with %d lives. Once you acquire the diamond, you have %d seconds to escape."
+		% [STARTING_LIVES, int(ESCAPE_SECONDS)], Vector2(600, 316), 17, Color("9fb3cc"), true)
+	draw_rect(Rect2(470, 356, 260, 56), GOLD)
+	label_at("START GAME", Vector2(600, 392), 23, Color("080f20"), true)
+	label_at("Press Enter, Space, or R, or left-click anywhere to start.", Vector2(600, 448), 18, CYAN, true)
+	label_at("WASD / Arrow Keys — Move", Vector2(600, 505), 18, Color.WHITE, true)
+	label_at("Shift — Hold to sprint", Vector2(600, 537), 18, Color.WHITE, true)
+	label_at("E — Acquire or deliver the diamond", Vector2(600, 569), 18, Color.WHITE, true)
+	label_at("R — Restart", Vector2(600, 601), 18, Color.WHITE, true)
+	label_at("DJGames", Vector2(600, 656), 16, CYAN, true)
+
 func draw_overlay() -> void:
-	draw_rect(Rect2(250, 290, 700, 190), Color("101b30"))
-	var title := "DIAMOND HEIST"
-	var subtitle := "Acquire the diamond at BANK. Deliver it to HIDEOUT."
+	draw_rect(Rect2(250, 290, 700, 190), SCREEN_PANEL)
 	if state == "won":
-		title = "HEIST COMPLETE"
-		subtitle = "Diamond delivered!"
-	elif state == "lost":
-		title = "BUSTED"
-		subtitle = message
-	label_at(title, Vector2(600, 355), 36, GREEN if state == "won" else GOLD, true)
-	label_at(subtitle, Vector2(600, 401), 20, Color.WHITE, true)
-	label_at("ENTER / SPACE / R or LEFT CLICK anywhere to " + ("start" if state == "title" else "restart"), Vector2(600, 447), 18, CYAN, true)
+		label_at("HEIST COMPLETE", Vector2(600, 345), 36, GREEN, true)
+		label_at("Diamond delivered!", Vector2(600, 382), 20, Color.WHITE, true)
+		label_at("Lives remaining: %d     Unused escape time: %s" % [lives, escape_time_text()],
+			Vector2(600, 415), 18, Color.WHITE, true)
+	else:
+		label_at("BUSTED", Vector2(600, 355), 36, GOLD, true)
+		label_at(message, Vector2(600, 401), 20, Color.WHITE, true)
+	label_at("ENTER / SPACE / R or LEFT CLICK anywhere to restart", Vector2(600, 447), 18, CYAN, true)
 
 func _draw() -> void:
 	draw_rect(Rect2(0, 0, 1200, 840), Color("080f20"))
+	if state == "title":
+		draw_title_screen()
+		return
 	for x in SIZE:
 		for y in SIZE:
 			var road := x % 4 <= 1 or y % 4 <= 1

@@ -53,3 +53,15 @@ Documentation: `DiamondHeist/README.md`, current `README.txt` controls,
 
 Pending: human keyboard/mouse testing on the demonstration computer and team
 acceptance. No human playthrough or instructor approval is claimed.
+
+
+## Canonical checkout ? November 29, 2026
+
+The sibling DiamondHeist Canonical repository is the authoritative checkout.
+Open DiamondHeist/project.godot on main. The active Functional Demonstration
+includes the reviewed Title, Won and Lost refinements. The game still uses
+the Functional chase, contact, recovery and audio implementation. The clean
+import, startup, launcher checks, 132 Alpha tests, 123 Functional assertions
+and 226 prototype tests passed. See DiamondHeist/verification/consolidation/
+for new results and the ObjectDB warnings. Human play, audio listening,
+team acceptance and Beta work are pending.
