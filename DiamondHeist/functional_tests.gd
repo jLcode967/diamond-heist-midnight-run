@@ -260,8 +260,8 @@ func test_checkpoint_and_damage(game) -> void:
 
 func test_audio(game) -> void:
 	var audio = game.functional_audio
-	check(audio.effects.size() == 3 and audio.effects.has_all(["step", "win", "defeat"])
-		and audio.get_child_count() == 2, "FD-05/06/07: only three cue types and two reusable audio voices")
+	check(audio.effects.size() == 7 and audio.effects.has_all(["step", "win", "defeat"])
+		and audio.get_child_count() == 8, "Beta audio: original cue types survive in the fixed eight-voice pool")
 	for name in audio.effects:
 		var stream: AudioStreamWAV = audio.effects[name]
 		check(stream.data.size() > 100 and stream.mix_rate == 22050
@@ -299,7 +299,7 @@ func test_audio(game) -> void:
 		game._process(0.05)
 		key(KEY_D, false)
 		game.reset_game()
-	check(audio.get_child_count() == 2 and not audio.movement.playing and not audio.outcome.playing,
+	check(audio.get_child_count() == 8 and not audio.movement.playing and not audio.outcome.playing,
 		"FD-05: repeated movement/restarts do not accumulate voices or playback")
 	for attempt in 2:
 		game.reset_game()
@@ -345,8 +345,8 @@ func test_deferred_scope(game) -> void:
 	check(game.LASERS.size() == 4 and game.lives == 3,
 		"Beta laser gates do not damage a player waiting in sanctuary")
 	check(game.music == null and game.sound_players.is_empty() and game.sounds.is_empty()
-		and game.get_child_count() == 1 and game.functional_audio.effects.size() == 3,
-		"Scope: no soundtrack, prototype SFX pool, extra effects or gameplay child systems")
+		and game.get_child_count() == 1 and game.functional_audio.effects.size() == 7,
+		"Scope: Beta audio stays in its own component without the prototype pool")
 	var before: Array = game.cops.duplicate()
 	for state in ["title", "won", "lost"]:
 		game.state = state

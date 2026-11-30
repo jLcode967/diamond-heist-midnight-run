@@ -1,9 +1,16 @@
 extends Node
-## FD-05–07: bounded, non-positional effects only. No prototype music/SFX pool.
+## Bounded Beta playback for seven effects and two synchronized music stems.
 
 var effects: Dictionary = {}
 var movement := AudioStreamPlayer.new()
 var outcome := AudioStreamPlayer.new()
+const EVENT_CUES := ["diamond", "pursuit", "checkpoint", "damage"]
+const MUSIC_FILES := ["res://audio/midnight_theme.wav", "res://audio/pursuit_layer.wav"]
+var cue_voices: Dictionary = {}
+var music_voices: Array[AudioStreamPlayer] = []
+var master_muted := false
+var music_enabled := false
+var effects_enabled := true
 var step_remaining := 0.0
 var result_played := false
 
@@ -16,11 +23,38 @@ func _ready() -> void:
 	for key in ["step", "win", "defeat"]:
 		effects[key] = synthesize(key)
 	movement.stream = effects.step
+	for cue in EVENT_CUES:
+		var voice := AudioStreamPlayer.new()
+		voice.name = cue.capitalize() + "Audio"
+		voice.volume_db = -12.0
+		effects[cue] = synthesize(cue)
+		voice.stream = effects[cue]
+		add_child(voice)
+		cue_voices[cue] = voice
+	for path in MUSIC_FILES:
+		var voice := AudioStreamPlayer.new()
+		var sample: AudioStreamWAV
+		if FileAccess.file_exists(path):
+			sample = AudioStreamWAV.load_from_file(path)
+		elif ResourceLoader.exists(path):
+			sample = load(path).duplicate()
+		if sample != null:
+			sample.loop_mode = AudioStreamWAV.LOOP_FORWARD
+			sample.loop_begin = 0
+			sample.loop_end = roundi(sample.get_length() * sample.mix_rate)
+		else:
+			push_error("Unable to load music stem: " + path)
+		voice.stream = sample
+		voice.volume_db = -60.0
+		add_child(voice)
+		music_voices.append(voice)
 
 func synthesize(key: String) -> AudioStreamWAV:
-	# Step and win adapt the prototype's generated PCM verbatim. The prototype
-	# has no defeat cue: the descending defeat phrase is newly implemented.
-	var duration: float = {"step": 0.07, "win": 1.2, "defeat": 0.75}[key]
+	# Preserve the FD step, win and defeat samples. Adapt four prototype cues.
+	var duration: float = {
+		"step": 0.07, "win": 1.2, "defeat": 0.75, "diamond": 0.48,
+		"pursuit": 0.8, "checkpoint": 0.5, "damage": 0.35
+	}[key]
 	var data := PackedByteArray()
 	var rate := 22050
 	data.resize(int(duration * rate) * 2)
@@ -31,6 +65,14 @@ func synthesize(key: String) -> AudioStreamWAV:
 			frequency = [523.0, 659.0, 784.0, 1047.0][mini(3, int(t * 4))]
 		elif key == "defeat":
 			frequency = [392.0, 311.0, 196.0][mini(2, int(t * 4))]
+		elif key == "diamond":
+			frequency = [659.0, 831.0, 988.0][mini(2, int(t * 7))]
+		elif key == "pursuit":
+			frequency = 630.0 + 200.0 * sin(t * TAU * 2.0)
+		elif key == "checkpoint":
+			frequency = 523.0 if t < 0.25 else 784.0
+		elif key == "damage":
+			frequency = 240.0 - t * 480.0
 		var envelope := minf(t * 80.0, 1.0) * minf((duration - t) * 20.0, 1.0)
 		data.encode_s16(n * 2, int(sin(TAU * frequency * t) * envelope * 0.35 * 32767.0))
 	var stream := AudioStreamWAV.new()
@@ -40,12 +82,11 @@ func synthesize(key: String) -> AudioStreamWAV:
 	return stream
 
 func reset_session() -> void:
-	stop_movement()
-	outcome.stop()
+	stop_effects()
 	result_played = false
 
 func update_movement(moving: bool, sprinting: bool, delta: float) -> void:
-	if not moving:
+	if not moving or not effects_audible():
 		stop_movement()
 		return
 	step_remaining -= delta
@@ -64,5 +105,48 @@ func play_result(won: bool) -> void:
 		return
 	result_played = true
 	stop_movement()
-	outcome.stream = effects.win if won else effects.defeat
-	outcome.play()
+	for cue in EVENT_CUES:
+		if cue != "damage":
+			cue_voices[cue].stop()
+	if effects_audible():
+		outcome.stream = effects.win if won else effects.defeat
+		outcome.play()
+
+func play_cue(key: String) -> void:
+	if effects_audible():
+		cue_voices[key].play()
+
+func effects_audible() -> bool:
+	return effects_enabled and not master_muted
+
+func music_audible() -> bool:
+	return music_enabled and not master_muted
+
+func stop_effects() -> void:
+	stop_movement()
+	outcome.stop()
+	for voice in cue_voices.values():
+		voice.stop()
+
+func apply_preferences() -> void:
+	if not effects_audible():
+		stop_effects()
+	for voice in music_voices:
+		if music_audible() and voice.stream != null and not voice.playing:
+			voice.play()
+		voice.stream_paused = not music_audible()
+
+func audio_status() -> String:
+	return "AUDIO M: %s   N MUSIC: %s   V SFX: %s" % [
+		"MUTED" if master_muted else "ON",
+		"ON" if music_enabled else "OFF",
+		"ON" if effects_enabled else "OFF"
+	]
+
+func update_music(delta: float, chasing: bool, outcome_screen: bool) -> void:
+	if not music_audible():
+		return
+	var theme_target := -23.0 if outcome_screen else (-16.0 if chasing else -18.0)
+	var pursuit_target := -20.0 if chasing else -60.0
+	music_voices[0].volume_db = move_toward(music_voices[0].volume_db, theme_target, 24.0 * delta)
+	music_voices[1].volume_db = move_toward(music_voices[1].volume_db, pursuit_target, 32.0 * delta)

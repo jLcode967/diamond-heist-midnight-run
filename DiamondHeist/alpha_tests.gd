@@ -162,16 +162,15 @@ func run() -> void:
 		var result: Vector2 = game.move_actor(Vector2(6, 6), direction * 100.0)
 		bounded = bounded and not game.blocked(result)
 	check(bounded, "Large movement stays within playable boundary")
-	for code in [KEY_P, KEY_ESCAPE, KEY_M, KEY_N, KEY_V]:
+	for code in [KEY_P, KEY_ESCAPE]:
 		key(game, code)
 	game.player = game.SAFE
 	game._process(1.0)
-	# FD deliberately enables police/checkpoint and three audio types. Preserve
-	# the Alpha input negatives and explicitly check the still-deferred systems.
+	# Preserve the negative input checks for pause and weapons.
 	check(game.state == "playing" and game.lives == 3 and game.checkpoint
 		and game.cops.size() == 3 and game.bullets.is_empty() and game.sound_players.is_empty()
-		and game.music == null and game.functional_audio.effects.size() == 3,
-		"FD enables only police/checkpoint/audio; pause, toggles, music and weapons stay deferred")
+		and game.music == null and game.functional_audio.effects.size() == 7,
+		"Beta keeps pause and prototype weapons/audio inactive")
 	game.functional_audio.reset_session()
 	game.queue_free()
 	await process_frame

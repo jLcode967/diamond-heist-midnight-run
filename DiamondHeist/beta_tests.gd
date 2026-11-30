@@ -22,6 +22,10 @@ func run() -> void:
 	root.add_child(game)
 	game.set_process(false)
 	test_lasers(game)
+	test_audio(game)
+	game.functional_audio.reset_session()
+	for voice in game.functional_audio.music_voices:
+		voice.stop()
 	game.queue_free()
 	await process_frame
 	print("BETA RESULT: %d failures / %d assertions" % [failures, assertions])
@@ -77,3 +81,79 @@ func test_lasers(game: Node) -> void:
 	game._process(0.05)
 	check(game.lives == 3 and game.state == "lost" and game.message.contains("TIME EXPIRED"),
 		"Timeout takes precedence over contact on the expiration frame")
+
+
+func test_audio(game: Node) -> void:
+	game.reset_game()
+	var audio: Node = game.functional_audio
+	check(audio.effects.size() == 7 and audio.cue_voices.size() == 4 and audio.get_child_count() == 8,
+		"Seven effects use six bounded effect voices and two music voices")
+	check(not audio.master_muted and not audio.music_enabled and audio.effects_enabled,
+		"Default preferences are master on, music off, effects on")
+	check(not audio.music_voices[0].playing and not audio.music_voices[1].playing,
+		"Music stays stopped until enabled")
+	for voice in audio.music_voices:
+		var stream: AudioStreamWAV = voice.stream
+		check(stream != null and stream.loop_mode == AudioStreamWAV.LOOP_FORWARD
+			and stream.loop_begin == 0 and stream.loop_end == 352800,
+			"Each original 16-second music stem loops across the full sample")
+	send_key(KEY_N)
+	check(audio.music_audible() and audio.music_voices[0].playing and audio.music_voices[1].playing,
+		"N starts both synchronized stems")
+	audio.update_music(5.0, true, false)
+	check(audio.music_voices[1].volume_db == -20.0, "Extraction fades in the pursuit stem")
+	audio.update_music(5.0, false, false)
+	check(audio.music_voices[1].volume_db == -60.0, "Sanctuary or no chase softens the pursuit layer")
+	send_key(KEY_V)
+	check(not audio.effects_audible() and audio.music_audible(), "V toggles SFX without affecting music")
+	audio.play_cue("diamond")
+	check(not audio.cue_voices.diamond.playing, "Muted effects do not begin playback")
+	send_key(KEY_M)
+	check(not audio.effects_audible() and not audio.music_audible()
+		and audio.music_voices[0].stream_paused and audio.music_voices[1].stream_paused
+		and audio.audio_status().contains("MUTED"), "Master mute suspends both stems and effects")
+	send_key(KEY_R)
+	check(not audio.effects_audible() and not audio.music_audible()
+		and audio.music_enabled and not audio.effects_enabled, "Restart preserves all audio preferences")
+	send_key(KEY_M)
+	check(audio.music_audible() and not audio.effects_audible()
+		and not audio.music_voices[0].stream_paused
+		and audio.audio_status().contains("N MUSIC: ON   V SFX: OFF"), "Master unmute restores separate preferences and HUD")
+	send_key(KEY_N)
+	send_key(KEY_V)
+	check(not audio.music_audible() and audio.effects_audible(), "Music off and SFX on operate independently")
+	acquire(game)
+	check(audio.cue_voices.diamond.playing and audio.cue_voices.pursuit.playing, "Acquisition starts diamond and pursuit cues once")
+	audio.cue_voices.diamond.stop()
+	audio.cue_voices.pursuit.stop()
+	game.interact()
+	check(not audio.cue_voices.diamond.playing and not audio.cue_voices.pursuit.playing, "Repeated interaction does not replay acquisition cues")
+	game.player = game.SAFE
+	game._process(0.05)
+	check(audio.cue_voices.checkpoint.playing, "First sanctuary activation plays the checkpoint cue")
+	audio.cue_voices.checkpoint.stop()
+	game._process(0.05)
+	check(not audio.cue_voices.checkpoint.playing, "Remaining in sanctuary does not replay checkpoint cue")
+	game.player = Vector2(6, 6)
+	game.alarm_time = 3.0
+	game._process(0.05)
+	check(audio.cue_voices.damage.playing and game.lives == 2 and game.player == game.SAFE,
+		"Valid laser damage in the game loop plays a cue and uses shared recovery")
+	audio.cue_voices.damage.stop()
+	game.catch_player()
+	check(not audio.cue_voices.damage.playing and game.lives == 2, "Rejected damage plays no cue")
+	for attempt in 8:
+		acquire(game)
+		game.player = game.SAFE
+		game._process(0.02)
+		game.reset_game()
+	var stopped := true
+	for voice in audio.cue_voices.values():
+		stopped = stopped and not voice.playing
+	check(stopped and audio.get_child_count() == 8, "Restarts stop cues without accumulating voices")
+
+func send_key(code: Key) -> void:
+	var event := InputEventKey.new()
+	event.keycode = code
+	event.pressed = true
+	root.push_input(event, true)

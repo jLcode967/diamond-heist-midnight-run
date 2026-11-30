@@ -59,6 +59,8 @@ func interact() -> void:
 	if not diamond and player.distance_to(ALPHA_BANK) < INTERACTION_RANGE:
 		diamond = true
 		extraction_active = true
+		functional_audio.play_cue("diamond")
+		functional_audio.play_cue("pursuit")
 		message = "Diamond acquired! Reach the southern HIDEOUT and press E to deliver."
 	elif diamond and player.distance_to(HOME) < INTERACTION_RANGE:
 		extraction_active = false
@@ -84,6 +86,7 @@ func apply_damage(cause: String) -> void:
 		return
 	lives -= 1
 	functional_audio.stop_movement()
+	functional_audio.play_cue("damage")
 	if lives <= 0:
 		lose_game(cause + " No lives remaining.")
 	else:
@@ -107,8 +110,22 @@ func _unhandled_key_input(event: InputEvent) -> void:
 				reset_game()
 		KEY_E:
 			interact()
+		KEY_M:
+			functional_audio.master_muted = not functional_audio.master_muted
+			functional_audio.apply_preferences()
+			queue_redraw()
+		KEY_N:
+			functional_audio.music_enabled = not functional_audio.music_enabled
+			functional_audio.apply_preferences()
+			queue_redraw()
+		KEY_V:
+			functional_audio.effects_enabled = not functional_audio.effects_enabled
+			functional_audio.apply_preferences()
+			queue_redraw()
 
 func _process(delta: float) -> void:
+	functional_audio.update_music(delta, state == "playing" and extraction_active and not in_safe_zone(player),
+		state in ["won", "lost"])
 	if state != "playing":
 		functional_audio.stop_movement()
 		return
@@ -124,6 +141,7 @@ func _process(delta: float) -> void:
 	functional_audio.update_movement(player.distance_to(old_pos) > 0.001, speed > 2.8, delta)
 	if in_safe_zone(player) and not checkpoint:
 		checkpoint = true
+		functional_audio.play_cue("checkpoint")
 		message = "SANCTUARY checkpoint activated. Police cannot enter; the escape countdown continues."
 	# Use real elapsed time for extraction, even if a slow frame caps movement.
 	if extraction_active:
@@ -232,11 +250,12 @@ func extraction_status() -> String:
 func draw_hud() -> void:
 	draw_rect(Rect2(0, 0, 1200, 96), SCREEN_PANEL)
 	label_at("DIAMOND HEIST", Vector2(34, 40), 28, Color.WHITE)
-	label_at("MIDNIGHT RUN / FUNCTIONAL DEMO / DJGames", Vector2(35, 66), 11, CYAN)
+	label_at("MIDNIGHT RUN / BETA / DJGames", Vector2(35, 66), 11, CYAN)
 	label_at("LIVES: " + str(lives), Vector2(440, 35), 18, Color("fda4af"))
 	label_at("DIAMOND: " + ("Acquired" if diamond else "Not Acquired"), Vector2(440, 65), 16, CYAN)
 	label_at("ESCAPE: " + escape_time_text(), Vector2(810, 36), 24, GOLD)
 	label_at("EXTRACTION: " + extraction_status(), Vector2(810, 65), 16, GREEN)
+	label_at(functional_audio.audio_status(), Vector2(440, 88), 13, CYAN)
 	draw_rect(Rect2(30, 730, 1140, 80), Color("132239"))
 	label_at(interaction_prompt(), Vector2(50, 759), 16, Color.WHITE)
 	label_at("WASD / ARROWS  Move       SHIFT (hold)  Sprint       E  Acquire / deliver       R  Restart", Vector2(50, 790), 14, Color("9fb3cc"))
@@ -258,6 +277,7 @@ func draw_title_screen() -> void:
 	label_at("Shift — Hold to sprint", Vector2(600, 537), 18, Color.WHITE, true)
 	label_at("E — Acquire or deliver the diamond", Vector2(600, 569), 18, Color.WHITE, true)
 	label_at("R — Restart", Vector2(600, 601), 18, Color.WHITE, true)
+	label_at("M: Mute   N: Music   V: Sound effects", Vector2(600, 630), 15, CYAN, true)
 	label_at("DJGames", Vector2(600, 656), 16, CYAN, true)
 
 func draw_overlay() -> void:
