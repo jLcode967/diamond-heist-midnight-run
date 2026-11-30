@@ -16,9 +16,9 @@ as the fallback, so the explicit bank correction should be reconciled in the
 managed Scope Statement. The historical prototype file is useful for
 technical reuse. Its armed police, warning phase, and pause are excluded here.
 
-The IDE attachment paths for two pasted texts were unavailable. The supplied
-material did not include an accessible team research/proposal document or
-confirmed sponsor approval for pause. The Change Request shows the proposed
+At the first Beta pass, the two IDE attachment paths were unavailable. The
+BETA-01 follow-up supplied the team proposal directly and authorized pursuit
+implementation. Confirmed sponsor approval for pause remains unavailable. The Change Request shows the proposed
 options and approval fields, but no approval was verified. No extra research,
 sponsor sign-off, acceptance result, or development hours were inferred.
 
@@ -26,7 +26,7 @@ sponsor sign-off, acceptance result, or development hours were inferred.
 
 | Requirement | Result | Implementation and evidence |
 | --- | --- | --- |
-| BETA-01 | Deferred | The team selected AStarGrid2D direct pursuer, interceptor using actual displacement, and flanker. The required research was unavailable. The Functional chase remains in place. |
+| BETA-01 | Implemented | AStarGrid2D direct pursuer, interceptor using actual displacement, and flanker. Covered by targeted tests and a recorded comparative chase fixture. |
 | BETA-02 | Implemented | Police and lasers share damage handling. Before activation, recovery is at the northern bank. After activation, recovery is at sanctuary. Nonfatal hits retain the objective and time and give three seconds of protection. Final-life loss does not respawn. |
 | BETA-03 | Implemented | Retained the four fixed prototype segments as two barriers, for placement only. Extraction uses two equal 2.5-second phases and offsets of 0, 1.25, 2.5 and 3.75 seconds. Dashed is safe, solid red damages. Swept contact follows the collision-limited X/Y movement, and police ignore the barriers. Timeout wins priority on the expiry frame. A perimeter bypass was exercised in both complementary phase configurations. |
 | BETA-04 | Implemented | Retained original movement, victory, and defeat PCM. Adapted diamond, pursuit, checkpoint, and damage PCM from the historical generator. Pursuit sounds once on extraction activation; rejected hits and repeated interaction do not replay event cues. |
@@ -36,17 +36,42 @@ sponsor sign-off, acceptance result, or development hours were inferred.
 
 ### Pursuit design comparison
 
-This is a design comparison based on the supplied brief. No pursuit
-experiment, route-diversity result, or final tuning is claimed. Role-based
-targets fit the existing AStarGrid2D architecture and distinguish intent.
-They need valid target and route fallbacks and refresh limits. Weighted
-pathfinding can discourage shared corridors, but the cost tuning can
-create long detours and does not give officers separate objectives.
-Separation steering can reduce local crowding, but can fight the grid path
-at corners or in narrow streets. Cooperative pathfinding can coordinate
-passage timing, but reservation and timing logic increases complexity.
-Role targeting is the team's stated preference after its research is
-available. The suggested horizons and offsets were not implemented.
+The team observed similar routes and repetitive single-file pursuit during the
+Functional Demonstration. The user's proposal varied navigation targets with
+position, velocity and direction to create interception and side approaches.
+The prior code supplied every officer with the same target and recalculated the
+same kind of shortest-path query each frame, so routes tended to merge where
+streets converged. Sanctuary was the only pre-existing target split.
+
+The follow-up supplied the design directly. The comparison here is AI-assisted
+reasoning about the team's options. Weighted routing can discourage shared
+streets, but can add detours without distinct objectives. Separation treats
+local crowding and can fight grid navigation near walls. Cooperative planning
+can coordinate passage timing, but requires reservations and timing logic.
+Role-specific targets fit the existing three officers and grid at lower
+implementation and regression cost. No extra path weights, steering, or
+reservations were added.
+
+### BETA-01 implementation and tuning
+
+- **Direct:** track the current position. **Interceptor:** lead by 1.1 seconds
+  of actual, collision-limited displacement velocity. **Flanker:** try a
+  2.5-cell lateral target and 0.5-cell forward offset. Prefer an early branch,
+  retain the chosen side while valid, and limit the detour to five extra
+  waypoints when there is a direct path.
+- Cache paths for 0.35 seconds of pursuit updates. A start, stop, or heading
+  change (dot product below 0.6) can replan after a 0.12-second minimum.
+  Ignore velocity below 0.1 units per second. Sanctuary transitions replan
+  immediately. A nonfatal respawn clears velocity and routes before replanning.
+- The police grid uses the same city geometry and AStarGrid2D with solid
+  expanded building cells and a 0.36-unit planning margin around the 2.15-unit
+  sanctuary exclusion. Movement still uses the shared swept collision code.
+  Both resolved movement legs are checked against the sanctuary radius.
+- Invalid predictive targets fall back to the reachable player approach.
+  Occupying the exclusion area directs officers to exterior guard targets
+  3.2 units from the center. Officers hold safely if no route exists.
+  Speeds remain 2.65, 2.77 and 2.89 units/second. Shared narrow streets remain
+  possible. No guaranteed surrounding behavior is claimed.
 
 ## Commits and files
 
@@ -57,12 +82,17 @@ available. The suggested horizons and offsets were not implemented.
 - `be92031` extends `functional_audio.gd`, connects cues and M/N/V in
   `alpha.gd`, and adjusts superseded audio assertions in the Alpha and
   Functional suites. Unarmed pursuit and outcome tests remain in place.
-- This report's commit adds integrated evidence and `beta_preview.gd`,
+- The initial Beta verification commit (`1989ddf`) adds integrated evidence and `beta_preview.gd`,
   validates a perimeter gate bypass, and updates the two READMEs, prompt log,
   and status record. The original scenes, artwork, tracks, prototype scripts,
   and historical reports are preserved.
+- `0cd0544` implements BETA-01 in `pursuit.gd` and wires it into `alpha.gd`.
+  It updates the disconnected-route fixture to use the police grid and adds
+  targeted coverage to `beta_tests.gd`.
+- The pursuit verification commit adds `pursuit_probe.gd` and fresh logs and
+  captures under `verification/beta/pursuit/`. Initial artifacts remain intact.
 
-## Automated and visual verification
+## Initial Beta automated and visual verification
 
 Runs completed with exit code 0. All gameplay assertion failure counts were
 zero. Full output is in [verification/beta](verification/beta/).
@@ -104,12 +134,50 @@ suite checks that session restarts reuse the same eight playback nodes.
 No certificate-store diagnostic occurred in the listed runs. Earlier
 historical logs remain intact.
 
+## BETA-01 verification
+
+| Run | Assertions or checks | Failures | Exit code | Shutdown warning |
+| --- | ---: | ---: | ---: | --- |
+| [Alpha](verification/beta/pursuit/alpha.log) | 132 | 0 | 0 | 14 ObjectDB instances |
+| [Functional](verification/beta/pursuit/functional.log) | 127 | 0 | 0 | 6 ObjectDB instances |
+| [Beta](verification/beta/pursuit/beta.log) | 76 | 0 | 0 | 38 ObjectDB instances |
+| [Prototype](verification/beta/pursuit/prototype.log) | 226 | 0 | 0 | 16 ObjectDB instances |
+
+[Editor import](verification/beta/pursuit/editor-import.log),
+[startup](verification/beta/pursuit/startup.log), and the
+[route renderer](verification/beta/pursuit/render.log) exited 0.
+No certificate-store diagnostic appeared. The existing intermittent ObjectDB
+shutdown diagnostic remains separate from assertion failures. The new Beta
+checks cover role assignment, acquisition activation, physical displacement,
+lead and flank targets, early reversal, blocked/out-of-bounds predictions,
+shared narrow routes, sanctuary exclusion, and both respawn paths.
+
+The same three-second input sequence was run at [baseline 1989ddf](verification/beta/pursuit/before-1989ddf.log)
+and [after BETA-01](verification/beta/pursuit/after.log). Three officers start
+in the same corridor. After one second their lateral spread is **0.0085 vs
+0.6131 grid units**. Both builds diverge later near sanctuary. This controlled
+sample uses invulnerability and cannot establish escape difficulty or a
+universal improvement. Route overlays were inspected after
+[one second](verification/beta/pursuit/routes-060.png),
+[two seconds](verification/beta/pursuit/routes-120.png), and
+[the reversal](verification/beta/pursuit/routes-180.png). These overlays only
+appear in the scripted probe.
+
+```text
+godot --path DiamondHeist --headless --script res://pursuit_probe.gd
+godot --path DiamondHeist --script res://pursuit_probe.gd -- res://verification/beta/pursuit
+```
+
 ## Manual demonstration checklist
 
 - Start several runs with keyboard and mouse. Check walking, sprinting,
   corners and map boundaries, and the diamond and timer transition.
 - Run a full bank-to-hideout route. Check whether the existing pursuit feels
   escapable and whether red and dashed gates read clearly while moving.
+  Try a wide intersection, a narrow street and a sharp reversal. Look for the
+  interceptor moving ahead and the flanker taking a side street when available.
+  Record route, remaining time and lives for both a normal and sprint-heavy run.
+  Enter and leave sanctuary and watch for wall stalling or rapid target flips.
 - Take one hit before sanctuary, then activate it and take another afterward.
   Confirm the two recovery points, retained diamond, timer, and immunity.
 - Listen on the demonstration PC for all seven cues and looping stems. Try
@@ -121,18 +189,18 @@ historical logs remain intact.
 
 - **Scope Statement and Design Document:** reconcile bank recovery wording,
   hazard cycles, and audio defaults. Record pause only if approved and
-  role-based pursuit only when the team evidence is supplied and reviewed.
+  the supplied role-based pursuit correction with team review.
 - **WBS, Estimating Worksheet, and Gantt Chart:** revise the pending pursuit,
   approval-gated pause, and manual verification work against the December
   milestones using team-recorded effort and dependencies.
 - **Issue Log, Change Log, and Kanban Board:** attach the bank correction
-  evidence, leave the pursuit issue open, and retain pause as awaiting a
-  recorded sponsor decision.
+  and pursuit correction evidence. Keep live pursuit validation pending and
+  retain pause as awaiting a recorded sponsor decision.
 - **Risk Registry, Prompt Log, and Test Log:** record the WAV shutdown
   diagnostic and playtesting/approval risks. Reference the actual prompts,
   commits, logs, and screenshots with automated and manual results distinguished.
 
 The authorized core build is suitable for a scripted technical walkthrough.
-The full Beta remains incomplete while pursuit research and pause approval
-are outstanding. Human playtesting, listening, and sponsor acceptance
+BETA-01 through BETA-06 have automated verification. Pause remains deferred
+pending approval. Human playtesting, listening, and sponsor acceptance
 remain unverified.

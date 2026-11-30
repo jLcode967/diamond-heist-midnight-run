@@ -92,3 +92,12 @@ implemented and tested. Role-based pursuit is deferred pending accessible
 team research. Pause is deferred pending confirmed sponsor approval.
 The December 1 demonstration requires human play and listening checks.
 See [Beta verification](DiamondHeist/BETA_REPORT.md).
+
+
+## BETA-01 follow-up
+
+The user supplied the team pursuit proposal directly. BETA-01 is implemented
+in 0cd0544. The three officers use direct, predictive and lateral targets and
+retain their base speeds. The comparative probe and rerun tests passed.
+Human escape and pursuit difficulty checks remain open. BETA-07 remains
+deferred pending explicit sponsor approval.

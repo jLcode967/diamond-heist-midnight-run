@@ -55,9 +55,11 @@ effects cover movement, acquisition, pursuit activation, checkpoint,
 damage, victory, and defeat. The included theme and pursuit tracks loop
 together when enabled.
 
-Police retain Functional Demonstration chase behavior. Pause and role-based
-pursuit remain deferred. Weapons, shooting, warning phases, and difficulty
-escalation are outside this build. The separate `full_game.tscn` retains the
+During extraction, the direct pursuer follows your position, the interceptor
+leads your actual movement, and the flanker looks for a reachable side street.
+Shared streets are possible where routes converge. Officers guard outside
+sanctuary and adjust when you leave or respawn. Pause awaits sponsor approval.
+Weapons, shooting, warning phases, and difficulty escalation remain excluded. The separate `full_game.tscn` retains the
 historical prototype.
 
 Run tests from this directory (replace `godot` with your actual executable):

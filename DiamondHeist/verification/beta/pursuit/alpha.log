@@ -1,0 +1,140 @@
+Command: godot --path DiamondHeist --headless --script res://alpha_tests.gd
+Exit: 0
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: Main scene opens the Alpha Title screen
+PASS: title freezes gameplay before start/restart
+PASS: title ignores releases, echo, E and right click
+PASS: title input 4194309 starts a fully reset randomized session
+PASS: title freezes gameplay before start/restart
+PASS: title ignores releases, echo, E and right click
+PASS: title input 32 starts a fully reset randomized session
+PASS: title freezes gameplay before start/restart
+PASS: title ignores releases, echo, E and right click
+PASS: title input 82 starts a fully reset randomized session
+PASS: title freezes gameplay before start/restart
+PASS: title ignores releases, echo, E and right click
+PASS: title input 1 starts a fully reset randomized session
+PASS: won freezes gameplay before start/restart
+PASS: won ignores releases, echo, E and right click
+PASS: won input 4194309 starts a fully reset randomized session
+PASS: won freezes gameplay before start/restart
+PASS: won ignores releases, echo, E and right click
+PASS: won input 32 starts a fully reset randomized session
+PASS: won freezes gameplay before start/restart
+PASS: won ignores releases, echo, E and right click
+PASS: won input 82 starts a fully reset randomized session
+PASS: won freezes gameplay before start/restart
+PASS: won ignores releases, echo, E and right click
+PASS: won input 1 starts a fully reset randomized session
+PASS: lost freezes gameplay before start/restart
+PASS: lost ignores releases, echo, E and right click
+PASS: lost input 4194309 starts a fully reset randomized session
+PASS: lost freezes gameplay before start/restart
+PASS: lost ignores releases, echo, E and right click
+PASS: lost input 32 starts a fully reset randomized session
+PASS: lost freezes gameplay before start/restart
+PASS: lost ignores releases, echo, E and right click
+PASS: lost input 82 starts a fully reset randomized session
+PASS: lost freezes gameplay before start/restart
+PASS: lost ignores releases, echo, E and right click
+PASS: lost input 1 starts a fully reset randomized session
+PASS: Enter, Space and left click do not restart active gameplay
+PASS: R still restarts during gameplay
+PASS: Northern bank ground marker and interaction share a clear center
+PASS: Extraction displays Inactive before acquisition
+PASS: Fresh session opens Title
+PASS: Fresh session 1 initializes at a valid random street position
+PASS: Fresh session opens Title
+PASS: Fresh session 2 initializes at a valid random street position
+PASS: Fresh session opens Title
+PASS: Fresh session 3 initializes at a valid random street position
+PASS: Fresh session opens Title
+PASS: Fresh session 4 initializes at a valid random street position
+PASS: Fresh session opens Title
+PASS: Fresh session 5 initializes at a valid random street position
+PASS: Fresh session opens Title
+PASS: Fresh session 6 initializes at a valid random street position
+PASS: Fresh session opens Title
+PASS: Fresh session 7 initializes at a valid random street position
+PASS: Fresh session opens Title
+PASS: Fresh session 8 initializes at a valid random street position
+PASS: Fresh session opens Title
+PASS: Fresh session 9 initializes at a valid random street position
+PASS: Fresh session opens Title
+PASS: Fresh session 10 initializes at a valid random street position
+PASS: Spawn (2.0, 6.0) is clear, bounded and separated from both zones
+PASS: Spawn (2.0, 6.0) has initial movement clearance
+PASS: Swept movement reaches bank from (2.0, 6.0)
+PASS: Swept movement reaches hideout after bank from spawn (2.0, 6.0)
+PASS: Spawn (6.0, 6.0) is clear, bounded and separated from both zones
+PASS: Spawn (6.0, 6.0) has initial movement clearance
+PASS: Swept movement reaches bank from (6.0, 6.0)
+PASS: Swept movement reaches hideout after bank from spawn (6.0, 6.0)
+PASS: Spawn (10.0, 6.0) is clear, bounded and separated from both zones
+PASS: Spawn (10.0, 6.0) has initial movement clearance
+PASS: Swept movement reaches bank from (10.0, 6.0)
+PASS: Swept movement reaches hideout after bank from spawn (10.0, 6.0)
+PASS: Spawn (14.0, 6.0) is clear, bounded and separated from both zones
+PASS: Spawn (14.0, 6.0) has initial movement clearance
+PASS: Swept movement reaches bank from (14.0, 6.0)
+PASS: Swept movement reaches hideout after bank from spawn (14.0, 6.0)
+PASS: Spawn (18.0, 6.0) is clear, bounded and separated from both zones
+PASS: Spawn (18.0, 6.0) has initial movement clearance
+PASS: Swept movement reaches bank from (18.0, 6.0)
+PASS: Swept movement reaches hideout after bank from spawn (18.0, 6.0)
+PASS: Spawn (6.0, 10.0) is clear, bounded and separated from both zones
+PASS: Spawn (6.0, 10.0) has initial movement clearance
+PASS: Swept movement reaches bank from (6.0, 10.0)
+PASS: Swept movement reaches hideout after bank from spawn (6.0, 10.0)
+PASS: Spawn (10.0, 14.0) is clear, bounded and separated from both zones
+PASS: Spawn (10.0, 14.0) has initial movement clearance
+PASS: Swept movement reaches bank from (10.0, 14.0)
+PASS: Swept movement reaches hideout after bank from spawn (10.0, 14.0)
+PASS: Spawn (14.0, 14.0) is clear, bounded and separated from both zones
+PASS: Spawn (14.0, 14.0) has initial movement clearance
+PASS: Swept movement reaches bank from (14.0, 14.0)
+PASS: Swept movement reaches hideout after bank from spawn (14.0, 14.0)
+PASS: Restart 1 resets session at valid spawn (6.0, 6.0)
+PASS: Restart 2 resets session at valid spawn (6.0, 6.0)
+PASS: Restart 3 resets session at valid spawn (14.0, 14.0)
+PASS: Restart 4 resets session at valid spawn (10.0, 6.0)
+PASS: Restart 5 resets session at valid spawn (6.0, 10.0)
+PASS: Restart 6 resets session at valid spawn (14.0, 6.0)
+PASS: Restart 7 resets session at valid spawn (10.0, 14.0)
+PASS: Restart 8 resets session at valid spawn (14.0, 14.0)
+PASS: Restart 9 resets session at valid spawn (14.0, 14.0)
+PASS: Restart 10 resets session at valid spawn (2.0, 6.0)
+PASS: Restart 11 resets session at valid spawn (10.0, 6.0)
+PASS: Restart 12 resets session at valid spawn (18.0, 6.0)
+PASS: Restart 13 resets session at valid spawn (6.0, 10.0)
+PASS: Restart 14 resets session at valid spawn (2.0, 6.0)
+PASS: Restart 15 resets session at valid spawn (6.0, 6.0)
+PASS: Restart 16 resets session at valid spawn (6.0, 10.0)
+PASS: Restart 17 resets session at valid spawn (10.0, 14.0)
+PASS: Restart 18 resets session at valid spawn (10.0, 14.0)
+PASS: Restart 19 resets session at valid spawn (18.0, 6.0)
+PASS: Restart 20 resets session at valid spawn (6.0, 10.0)
+PASS: Repeated random restarts select multiple positions (8)
+PASS: Cannot deliver without diamond
+PASS: Old eastern bank location no longer permits pickup
+PASS: Proximity alone does not collect or start timer
+PASS: E collects and activates extraction immediately
+PASS: Extraction displays Active during countdown
+PASS: Real elapsed second counts down; repeated E does not reset timer
+PASS: Hideout proximity alone does not win
+PASS: E delivers, wins and freezes timer
+PASS: Complete status preserves earned remaining time rather than resetting
+PASS: Timeout loses and stops extraction
+PASS: Extraction displays Failed after expiry
+PASS: Cannot deliver after timeout
+PASS: WASD walking uses original isometric movement
+PASS: Held Shift increases movement speed
+PASS: Arrow keys provide alternative movement
+PASS: All building faces block large movement sweeps
+PASS: Large movement stays within playable boundary
+PASS: Beta keeps pause and prototype weapons/audio inactive
+ALPHA RESULT: 0 failures
+WARNING: 14 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)

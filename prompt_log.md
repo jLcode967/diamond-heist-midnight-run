@@ -241,3 +241,15 @@ Integrated Alpha, Functional, Beta and prototype suites passed 132, 127,
 Godot isolated the intermittent shutdown diagnostic to WAV playback
 resources. The Beta report records commands, commits, and pending manual
 checks. External project-management documents were not edited.
+
+
+## BETA-01 follow-up
+
+The user supplied the team's original observation, proposed dynamic
+position/velocity/direction targeting, and selected three AStarGrid2D roles
+after AI-assisted comparison. Implemented those roles in 0cd0544 with
+reachable-route fallback, capped refresh frequency, sanctuary exclusion and
+respawn invalidation. The before/after shared-corridor probe recorded earlier
+divergence in that fixture. Alpha, Functional, Beta and prototype suites
+passed 132, 127, 76 and 226 assertions respectively. Inspected three scripted
+route captures. No human play or sponsor approval is claimed.
