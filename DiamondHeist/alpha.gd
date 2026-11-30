@@ -10,6 +10,10 @@ const SPAWNS := [Vector2(2, 6), Vector2(6, 6), Vector2(10, 6),
 const INTERACTION_RANGE := 1.5
 const STARTING_LIVES := 3
 const ESCAPE_SECONDS := 150.0
+const LASER_CYCLE := 5.0
+const LASER_INACTIVE_TIME := 2.5
+const LASER_PHASE_OFFSETS := [0.0, 1.25, 2.5, 3.75]
+const LASER_CONTACT_DISTANCE := 0.3
 const SCREEN_PANEL := Color("101b30")
 var extraction_active := false
 var initial_spawn := Vector2.ZERO
@@ -128,6 +132,7 @@ func _process(delta: float) -> void:
 		if remaining <= 0.0:
 			lose_game("TIME EXPIRED: the escape countdown reached zero.")
 		else:
+			update_beta_lasers(old_pos)
 			update_cops(minf(delta, 0.05))
 	queue_redraw()
 
@@ -157,9 +162,38 @@ func update_cops(delta: float) -> void:
 			if state != "playing":
 				break
 
-func laser_active(_index: int) -> bool:
-	# Retained prototype hazard data must not become an active FD hazard.
-	return false
+func laser_phase(index: int) -> float:
+	return fposmod(alarm_time + LASER_PHASE_OFFSETS[index], LASER_CYCLE)
+
+func laser_active(index: int) -> bool:
+	return extraction_active and state == "playing" and laser_phase(index) >= LASER_INACTIVE_TIME
+
+func update_beta_lasers(previous_position: Vector2) -> void:
+	if not extraction_active or state != "playing" or immunity > 0.0 or in_safe_zone(player):
+		return
+	# move_actor sweeps X first, then Y. Check those actual, collision-limited
+	# legs so a frame cannot skip the beam or cut through a blocked corner.
+	var corner := Vector2(player.x, previous_position.y)
+	for i in LASERS.size():
+		if not laser_active(i):
+			continue
+		var a: Vector2 = LASERS[i][0]
+		var b: Vector2 = LASERS[i][1]
+		var first_leg := Geometry2D.get_closest_points_between_segments(previous_position, corner, a, b)
+		var second_leg := Geometry2D.get_closest_points_between_segments(corner, player, a, b)
+		if first_leg[0].distance_to(first_leg[1]) <= LASER_CONTACT_DISTANCE or second_leg[0].distance_to(second_leg[1]) <= LASER_CONTACT_DISTANCE:
+			apply_damage("Security laser hit.")
+			return
+
+func draw_beta_lasers() -> void:
+	for i in LASERS.size():
+		var a := iso(LASERS[i][0], 5)
+		var b := iso(LASERS[i][1], 5)
+		if laser_active(i):
+			draw_line(a, b, Color("fb475c"), 3.0, true)
+		else:
+			draw_dashed_line(a, b, Color("8094ac"), 1.5, 4.0)
+
 
 func draw_actor(pos: Vector2, cop: bool, index: int = 0) -> void:
 	if not cop:
@@ -266,6 +300,7 @@ func _draw() -> void:
 	label_at("POLICE CANNOT ENTER", iso(SAFE) + Vector2(0, -29), 11, GREEN, true)
 	label_at("HIDEOUT", iso(HOME) + Vector2(0, -29), 19, GREEN, true)
 	label_at("E  /  DELIVER", iso(HOME) + Vector2(0, -10), 11, GREEN, true)
+	draw_beta_lasers()
 	var objects: Array[Dictionary] = []
 	# Sort ground anchors, never roof height or character bobbing. A building's
 	# bottom tip is too far forward: it would cover actors beside its front walls.

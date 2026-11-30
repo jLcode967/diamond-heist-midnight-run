@@ -342,10 +342,8 @@ func test_deferred_scope(game) -> void:
 	check(game.bullets.is_empty() and game.shot_cooldowns.is_empty() and game.aim_timers.is_empty()
 		and game.aim_targets.is_empty() and game.muzzle_flashes.is_empty(),
 		"Scope: extended chase never initializes weapon state, aiming or projectiles")
-	var harmless := true
-	for i in game.LASERS.size():
-		harmless = harmless and not game.laser_active(i)
-	check(harmless and game.lives == 3, "Scope: retained laser definitions remain inactive during extraction")
+	check(game.LASERS.size() == 4 and game.lives == 3,
+		"Beta laser gates do not damage a player waiting in sanctuary")
 	check(game.music == null and game.sound_players.is_empty() and game.sounds.is_empty()
 		and game.get_child_count() == 1 and game.functional_audio.effects.size() == 3,
 		"Scope: no soundtrack, prototype SFX pool, extra effects or gameplay child systems")
