@@ -1,0 +1,16 @@
+Command: godot --path DiamondHeist --script res://effectiveness_probe.gd -- res://verification/beta/effectiveness
+Exit: 0
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 - Build 32.0.101.9175 - Compatibility - Using Device: Intel - Intel(R) Arc(TM) A530M Graphics
+
+loop-walk duration=2.27 mean_nearest=5.640 final_nearest=8.025 overlap=0.000 police_hits=1 laser_hits=0 state=playing lives=2 clear=true cutoff_plans=0 loop_plans=0 remaining=147.73
+loop-sprint duration=1.95 mean_nearest=5.716 final_nearest=7.353 overlap=0.000 police_hits=1 laser_hits=0 state=playing lives=2 clear=true cutoff_plans=0 loop_plans=0 remaining=148.05
+loop-repeat-protected duration=13.00 mean_nearest=2.315 final_nearest=2.753 overlap=0.340 police_hits=0 laser_hits=0 state=playing lives=3 clear=true cutoff_plans=8 loop_plans=3 remaining=137.00
+straight-walk duration=3.05 mean_nearest=6.861 final_nearest=6.726 overlap=0.494 police_hits=0 laser_hits=0 state=playing lives=3 clear=true cutoff_plans=0 loop_plans=0 remaining=146.95
+intersections-reversal duration=1.33 mean_nearest=3.071 final_nearest=8.725 overlap=0.000 police_hits=1 laser_hits=0 state=playing lives=2 clear=true cutoff_plans=3 loop_plans=0 remaining=148.67
+narrow-edge duration=2.43 mean_nearest=4.012 final_nearest=4.971 overlap=0.395 police_hits=0 laser_hits=0 state=playing lives=3 clear=true cutoff_plans=0 loop_plans=0 remaining=147.57
+sanctuary-entry-exit duration=3.58 mean_nearest=5.709 final_nearest=1.023 overlap=0.000 police_hits=0 laser_hits=0 state=playing lives=3 clear=true cutoff_plans=1 loop_plans=0 remaining=146.42
+junction-cutoff duration=1.40 mean_nearest=1.991 final_nearest=7.390 overlap=0.036 police_hits=1 laser_hits=0 state=playing lives=2 clear=true cutoff_plans=4 loop_plans=0 remaining=148.60
+reversal-protected duration=7.12 mean_nearest=1.270 final_nearest=1.253 overlap=0.363 police_hits=0 laser_hits=0 state=playing lives=3 clear=true cutoff_plans=12 loop_plans=7 remaining=142.88
+bank-to-hideout duration=13.78 mean_nearest=5.635 final_nearest=6.980 overlap=0.050 police_hits=1 laser_hits=0 state=won lives=2 clear=true cutoff_plans=0 loop_plans=0 remaining=136.22

@@ -109,3 +109,13 @@ Distance-first pursuit and bounded triangular approaches are implemented
 locally. The [Beta report](DiamondHeist/BETA_REPORT.md) records comparative
 routes, an 82-assertion Beta run, and one scripted escape with live hazards.
 Human difficulty and escape balance still need review. Pause is deferred.
+
+
+## BETA-01 pursuit effectiveness refinement
+
+Dynamic direct pressure and timed junction cutoffs are implemented and
+verified on the local Beta branch. Protected loop overlap declined, but
+narrow-lane convergence and easy perimeter escapes remain manual playtest
+items. Shipped speeds are unchanged after a separate speed trial. Alpha
+132, Functional 127, Beta 89 and prototype 226 passed. See the
+[Beta report](DiamondHeist/BETA_REPORT.md) for diagnostics and evidence.

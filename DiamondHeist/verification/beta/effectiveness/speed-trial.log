@@ -1,0 +1,16 @@
+Command: godot --path DiamondHeist --headless --script res://effectiveness_probe.gd -- --speed-trial
+Exit: 0
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PROBE ONLY: 3.20 / 3.30 / 3.40 units per second
+loop-walk duration=2.08 mean_nearest=5.588 final_nearest=8.541 overlap=0.000 police_hits=1 laser_hits=0 state=playing lives=2 clear=true cutoff_plans=0 loop_plans=0 remaining=147.92
+loop-sprint duration=1.82 mean_nearest=5.548 final_nearest=7.829 overlap=0.000 police_hits=1 laser_hits=0 state=playing lives=2 clear=true cutoff_plans=0 loop_plans=0 remaining=148.18
+loop-repeat-protected duration=13.00 mean_nearest=1.741 final_nearest=1.581 overlap=0.389 police_hits=0 laser_hits=0 state=playing lives=3 clear=true cutoff_plans=14 loop_plans=8 remaining=137.00
+straight-walk duration=3.05 mean_nearest=6.070 final_nearest=5.170 overlap=0.500 police_hits=0 laser_hits=0 state=playing lives=3 clear=true cutoff_plans=0 loop_plans=0 remaining=146.95
+intersections-reversal duration=1.83 mean_nearest=2.481 final_nearest=8.113 overlap=0.045 police_hits=1 laser_hits=0 state=playing lives=2 clear=true cutoff_plans=4 loop_plans=0 remaining=148.17
+narrow-edge duration=2.43 mean_nearest=3.375 final_nearest=3.730 overlap=0.347 police_hits=0 laser_hits=0 state=playing lives=3 clear=true cutoff_plans=0 loop_plans=0 remaining=147.57
+sanctuary-entry-exit duration=3.58 mean_nearest=5.522 final_nearest=0.974 overlap=0.009 police_hits=0 laser_hits=0 state=playing lives=3 clear=true cutoff_plans=5 loop_plans=0 remaining=146.42
+junction-cutoff duration=1.32 mean_nearest=1.640 final_nearest=7.805 overlap=0.047 police_hits=1 laser_hits=0 state=playing lives=2 clear=true cutoff_plans=4 loop_plans=0 remaining=148.68
+reversal-protected duration=7.12 mean_nearest=1.299 final_nearest=1.355 overlap=0.398 police_hits=0 laser_hits=0 state=playing lives=3 clear=true cutoff_plans=15 loop_plans=9 remaining=142.88
+bank-to-hideout duration=13.58 mean_nearest=4.388 final_nearest=3.442 overlap=0.067 police_hits=1 laser_hits=0 state=won lives=2 clear=true cutoff_plans=0 loop_plans=0 remaining=136.42

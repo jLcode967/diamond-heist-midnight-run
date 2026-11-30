@@ -1,0 +1,98 @@
+Command: godot --path DiamondHeist --headless --script res://beta_tests.gd
+Exit: 0
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: Three fixed pursuit roles use AStarGrid2D
+PASS: No routes or movement before theft
+PASS: Lead velocity uses actual player displacement
+PASS: Close team coordinates against the actual eastbound movement
+PASS: Shared-corridor chase stays clear of buildings and sanctuary
+PASS: Reversal refreshes plans before the normal interval
+PASS: Out-of-bounds prediction falls back to the reachable player
+PASS: A prediction inside a building falls back to direct pursuit
+PASS: Movement input blocked at the boundary produces no lead velocity
+PASS: Disconnected flank falls back and moves in a shared narrow corridor
+PASS: Sanctuary entry immediately selects clear exterior guard targets
+PASS: Guard routes stay outside buildings and sanctuary
+PASS: Leaving sanctuary immediately resumes pursuit
+PASS: Respawn clears old lead and routes while retaining extraction (checkpoint=false)
+PASS: First plan after respawn uses recovery position without stale lead
+PASS: Respawn clears old lead and routes while retaining extraction (checkpoint=true)
+PASS: First plan after respawn uses recovery position without stale lead
+PASS: Next session resets routes and officer spawns
+PASS: Distant team closes along clear efficient routes at existing speeds
+PASS: Clear intersection supports three distinct reachable 120-degree approaches
+PASS: Stable heading keeps cached assignments within refresh interval
+PASS: Nearby team gradually compresses its approach radius
+PASS: Compression has a stable lower bound
+PASS: Officers continue through approach posts into contact range without collisions
+PASS: Sanctuary transition immediately drops formation assignments
+PASS: Officer with the best route time maintains direct pressure
+PASS: Another officer targets a junction ahead that it can reach before the thief
+PASS: Cutoff route continues toward the thief rather than waiting at the junction
+PASS: Meaningfully shorter ETA hands direct pressure to another officer
+PASS: Returning to a street after a lap exposes prior-route junctions
+PASS: Repeated route yields a feasible alternate cutoff
+PASS: Bank respawn clears cutoff and loop trail without resetting extraction
+PASS: Both respawn anchors are within the playable map and clear of buildings
+PASS: Gate 0 is inactive before theft
+PASS: Gate 1 is inactive before theft
+PASS: Gate 2 is inactive before theft
+PASS: Gate 3 is inactive before theft
+PASS: Four fixed gates use independently offset cycles
+PASS: Gate 0 at 0.000 seconds uses the two-phase five-second cycle
+PASS: Gate 0 at 2.499 seconds uses the two-phase five-second cycle
+PASS: Gate 0 at 2.500 seconds uses the two-phase five-second cycle
+PASS: Gate 0 at 4.999 seconds uses the two-phase five-second cycle
+PASS: Gate 0 at 5.000 seconds uses the two-phase five-second cycle
+PASS: Gate 1 at 0.000 seconds uses the two-phase five-second cycle
+PASS: Gate 1 at 2.499 seconds uses the two-phase five-second cycle
+PASS: Gate 1 at 2.500 seconds uses the two-phase five-second cycle
+PASS: Gate 1 at 4.999 seconds uses the two-phase five-second cycle
+PASS: Gate 1 at 5.000 seconds uses the two-phase five-second cycle
+PASS: Gate 2 at 0.000 seconds uses the two-phase five-second cycle
+PASS: Gate 2 at 2.499 seconds uses the two-phase five-second cycle
+PASS: Gate 2 at 2.500 seconds uses the two-phase five-second cycle
+PASS: Gate 2 at 4.999 seconds uses the two-phase five-second cycle
+PASS: Gate 2 at 5.000 seconds uses the two-phase five-second cycle
+PASS: Gate 3 at 0.000 seconds uses the two-phase five-second cycle
+PASS: Gate 3 at 2.499 seconds uses the two-phase five-second cycle
+PASS: Gate 3 at 2.500 seconds uses the two-phase five-second cycle
+PASS: Gate 3 at 4.999 seconds uses the two-phase five-second cycle
+PASS: Gate 3 at 5.000 seconds uses the two-phase five-second cycle
+PASS: An inactive gate is safe to cross
+PASS: Swept laser contact uses bank respawn and preserves diamond/time
+PASS: Overlapping gates and police do not deduct lives during immunity
+PASS: Laser damage after leaving activated sanctuary respawns there
+PASS: Final-life laser hit loses without a respawn
+PASS: Restart clears laser cycle and checkpoint
+PASS: Timeout takes precedence over contact on the expiration frame
+PASS: Perimeter bypass reaches hideout safely at gate phase 0.0
+PASS: Perimeter bypass reaches hideout safely at gate phase 2.5
+SCRIPTED ESCAPE: won, 2 lives, 136.22 seconds left
+PASS: One scripted sprint route can deliver with live police and solid hazards
+PASS: Seven effects use six bounded effect voices and two music voices
+PASS: Default preferences are master on, music off, effects on
+PASS: Music stays stopped until enabled
+PASS: Each original 16-second music stem loops across the full sample
+PASS: Each original 16-second music stem loops across the full sample
+PASS: N starts both synchronized stems
+PASS: Extraction fades in the pursuit stem
+PASS: Sanctuary or no chase softens the pursuit layer
+PASS: V toggles SFX without affecting music
+PASS: Muted effects do not begin playback
+PASS: Master mute suspends both stems and effects
+PASS: Restart preserves all audio preferences
+PASS: Master unmute restores separate preferences and HUD
+PASS: Music off and SFX on operate independently
+PASS: Acquisition starts diamond and pursuit cues once
+PASS: Repeated interaction does not replay acquisition cues
+PASS: First sanctuary activation plays the checkpoint cue
+PASS: Remaining in sanctuary does not replay checkpoint cue
+PASS: Valid laser damage in the game loop plays a cue and uses shared recovery
+PASS: Rejected damage plays no cue
+PASS: Restarts stop cues without accumulating voices
+BETA RESULT: 0 failures / 89 assertions
+WARNING: 45 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)

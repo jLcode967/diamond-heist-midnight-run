@@ -26,7 +26,7 @@ sponsor sign-off, acceptance result, or development hours were inferred.
 
 | Requirement | Result | Implementation and evidence |
 | --- | --- | --- |
-| BETA-01 | Implemented and refined | AStarGrid2D distance-first closing and coordinated approaches. Covered by role, fallback, formation, contact, and live scripted escape checks. |
+| BETA-01 | Implemented and refined | Route-time pressure handoff, timely junction cutoffs, repeat-route prediction, bounded coordinated fallback, and live escape tests. |
 | BETA-02 | Implemented | Police and lasers share damage handling. Before activation, recovery is at the northern bank. After activation, recovery is at sanctuary. Nonfatal hits retain the objective and time and give three seconds of protection. Final-life loss does not respawn. |
 | BETA-03 | Implemented | Retained the four fixed prototype segments as two barriers, for placement only. Extraction uses two equal 2.5-second phases and offsets of 0, 1.25, 2.5 and 3.75 seconds. Dashed is safe, solid red damages. Swept contact follows the collision-limited X/Y movement, and police ignore the barriers. Timeout wins priority on the expiry frame. A perimeter bypass was exercised in both complementary phase configurations. |
 | BETA-04 | Implemented | Retained original movement, victory, and defeat PCM. Adapted diamond, pursuit, checkpoint, and damage PCM from the historical generator. Pursuit sounds once on extraction activation; rejected hits and repeated interaction do not replay event cues. |
@@ -246,6 +246,99 @@ remain recorded. The refinement commit changes `pursuit.gd` and
 `beta_tests.gd` plus current documentation, the probe and verification evidence.
 Completed Beta mechanics and the deferred pause state remain intact.
 
+## Pursuit effectiveness follow-up
+
+The user reported that the prior implementation still gave easy escapes,
+single-file chases, and repeatable building loops. The prior planner sent all
+distant officers toward the same position. Nearby assignments limited detours,
+but did not compare officer and thief arrival times. Fixed role preferences
+could also give a nearby officer an approach assignment while another officer
+had farther to travel. The shipped officer speeds (2.65, 2.77, 2.89 units/s)
+leave only the fastest officer quicker than walking (2.8). Sprinting (3.7)
+outruns all three on a clean straight.
+
+### Decisions and tuning
+
+- Select direct pressure by AStarGrid2D route ETA. Hand off only when a
+  different officer gains more than 0.30 seconds, or the current route is
+  unavailable. While the thief moves, keep that officer on direct pressure.
+- Predict through collision-limited movement at 0.15-second steps, up to
+  2.4 seconds. Consider cells with three or more available exits. Keep at
+  most seven candidates; up to three can come from recent route history.
+  A matching return to a cell after at least two seconds, with five distinct
+  visited cells and a compatible heading, can suggest a later turn. The
+  trail expires after ten seconds and clears at sanctuary transitions and
+  respawn. This is a route recurrence heuristic, not a building-loop classifier.
+- Assign at most one cutoff, to an officer other than direct pressure.
+  Require a reachable target at least 1.25 units ahead in travel distance
+  from the thief's current position. Reject late arrivals using route length
+  and current officer speed, with a conservative 0.35-unit contact allowance.
+  Each accepted plan includes a route toward the thief, so the officer does
+  not wait at its old post. Keep a small preference for a nearby previously
+  accepted cutoff unless the heading changes.
+- Prefer low overlap across the first four route units without blocking
+  shared lanes. Keep triangular slots as fallback under the existing
+  two-unit detour cap. The 0.35-second regular replan and 0.12-second
+  minimum for early heading updates remain in use.
+
+### Matched scenarios and speed trial
+
+The same final [probe](effectiveness_probe.gd) ran on an isolated archive of
+[3aa8e16](verification/beta/effectiveness/before-3aa8e16.log) and the
+[refined planner](verification/beta/effectiveness/after.log). Both use the
+shipped speed roster. Overlap is the mean pairwise Jaccard fraction of
+sampled route cells over the next four units, averaged every six ticks.
+Distances use grid units. A mean distance on a hit fixture covers only
+the observed period, and final distance can jump after respawn. Protected
+fixtures hold immunity for comparison. Their cutoff counts are accepted
+plans, not damage events.
+
+| Fixture | Comparison |
+| --- | --- |
+| Three protected building laps, sprint | Mean nearest gap 2.511 to 2.315. Overlap 0.432 to 0.340. Eight accepted cutoff plans, three from prior laps. |
+| Vulnerable loop walk / sprint | One contact in each run on both versions. First contact was unchanged at 2.27 s walking and 1.95 s sprinting. |
+| Protected turns and reversals | Mean nearest gap 1.429 to 1.270. Overlap 0.643 to 0.363. Twelve cutoff plans, seven from recurring routes. |
+| Side-street junction | Both record one hit. First contact 1.28 to 1.40 s. Overlap 0.045 to 0.036. The refined trace found four timely cutoff plans. |
+| Narrow edge street, sprint | Mean nearest gap 4.400 to 4.012. Overlap rose from 0.282 to 0.395. Neither hit. |
+| Long straight, walk | Mean nearest gap stayed at 6.861, overlap at 0.494, and there were no hits. |
+| Sanctuary entry and exit | Both finished with three lives and the same 1.023-unit nearest gap. Every sampled officer stayed clear of buildings and sanctuary. |
+| Vulnerable bank-to-hideout sprint | Both versions won with two lives and 136.22 seconds left. |
+
+The [probe-only 3.20 / 3.30 / 3.40 trial](verification/beta/effectiveness/speed-trial.log)
+closed the straight gap sooner (mean 6.070 vs 6.861) and tightened the
+protected loop (1.741 vs 2.315). The junction hit occurred at 1.32 vs
+1.40 seconds, but contact in the vulnerable reversal fixture came later
+(1.83 vs 1.33 seconds). The fast roster still won the scripted escape with
+two lives, and reduced its mean nearest gap from 5.635 to 4.388. That is
+evidence of additional pressure in selected fixtures, not a balance verdict.
+Retain 2.65 / 2.77 / 2.89 until the team can compare human walks, sprints,
+repeated runs and varied routes. No timed speed changes are active.
+
+The refinement improves pressure in some loops. It does not consistently
+produce earlier hits, solve route convergence on narrow streets, or make
+the tested perimeter escape meaningfully harder. Two inspected debug
+captures show the estimated [junction cutoff](verification/beta/effectiveness/junction-cutoff.png)
+and [prior-route cutoff](verification/beta/effectiveness/loop-repeat-protected.png).
+Their overlays are not part of gameplay.
+
+### Regression and evidence
+
+| Suite | Passing checks | Failures | Exit | ObjectDB warning |
+| --- | ---: | ---: | ---: | --- |
+| [Alpha](verification/beta/effectiveness/alpha.log) | 132 | 0 | 0 | None observed |
+| [Functional](verification/beta/effectiveness/functional.log) | 127 | 0 | 0 | 6 instances |
+| [Beta](verification/beta/effectiveness/beta.log) | 89 | 0 | 0 | 45 instances |
+| [Prototype](verification/beta/effectiveness/prototype.log) | 226 | 0 | 0 | 16 instances |
+
+[Editor import](verification/beta/effectiveness/editor-import.log),
+[startup](verification/beta/effectiveness/startup.log), and
+[rendering](verification/beta/effectiveness/render.log) also exited 0. The
+intermittent ObjectDB diagnostics remain separate from assertions. No
+certificate-store diagnostic occurred in these recorded runs.
+Existing laser, audio, recovery, screen-state, and sanctuary checks passed.
+The separate effectiveness commit changes `pursuit.gd`, adds targeted
+`beta_tests.gd` cases, the probe, new evidence, and documentation.
+
 ## Manual demonstration checklist
 
 - Start several runs with keyboard and mouse. Check walking, sprinting,
@@ -256,7 +349,10 @@ Completed Beta mechanics and the deferred pause state remain intact.
   interceptor moving ahead and the flanker taking a side street when available.
   Time how long officers take to close a visible gap. Repeat the same route
   walking and sprinting, then try a shorter route through laser gates.
-  Record time, remaining lives, and whether a shared lane felt fair.
+  Record time, remaining lives, and whether a shared lane felt fair. In
+  repeated building loops, note which officer reaches the next corner first
+  and whether the cutoff leaves a readable way out. Compare the known
+  perimeter route with at least one cross-city route before judging speed.
   Enter and leave sanctuary and watch for wall stalling or rapid target flips.
 - Take one hit before sanctuary, then activate it and take another afterward.
   Confirm the two recovery points, retained diamond, timer, and immunity.

@@ -264,3 +264,16 @@ three fixtures against 48c5774. Inspected three probe captures and reran
 132 Alpha, 127 Functional, 82 Beta and 226 prototype checks successfully.
 The scripted vulnerable sprint delivered with two lives and 136.22 seconds.
 Human verification of the refinement remains open.
+
+
+## BETA-01 pursuit effectiveness follow-up
+
+The user reported easy escapes, convergence and ineffective building-loop
+interception after 3aa8e16. Traced the common direct target and geometry-only
+approaches, then added dynamic pressure handoff, route-ETA cutoffs and
+repeat-route prediction with bounded overlap preference. Compared ten scripted
+scenarios at the old and refined commits. Some loop and reversal gaps improved,
+while contact timing and the full escape did not consistently improve. The
+probe-only 3.20 / 3.30 / 3.40 trial tightened some gaps. Kept the shipped speeds
+pending human playtests. Recorded actual checks, scenario metrics, and two
+debug captures in the Beta report. Pause remains deferred.

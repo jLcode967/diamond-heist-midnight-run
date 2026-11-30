@@ -23,6 +23,7 @@ func run() -> void:
 	game.set_process(false)
 	test_pursuit(game)
 	test_coordination(game)
+	test_effective_pursuit(game)
 	test_lasers(game)
 	test_gate_bypass(game)
 	test_live_escape(game)
@@ -383,3 +384,45 @@ func test_live_escape(game: Node) -> void:
 	print("SCRIPTED ESCAPE: %s, %d lives, %.2f seconds left" % [game.state, game.lives, game.remaining])
 	check(game.state == "won" and game.lives > 0 and game.remaining > 0.0,
 		"One scripted sprint route can deliver with live police and solid hazards")
+
+
+func test_effective_pursuit(game: Node) -> void:
+	acquire(game)
+	game.immunity = 100.0
+	game.player = Vector2(6, 6)
+	game.cops.assign([Vector2(4, 6), Vector2(10, 8.5), Vector2(2, 10)])
+	var chase = game.pursuit
+	chase.record_displacement(Vector2(0.14, 0), 0.05)
+	chase.update_routes(game, 0.0)
+	check(chase.primary_officer == 0 and chase.targets[0] == game.player,
+		"Officer with the best route time maintains direct pressure")
+	check(chase.cutoff_officer == 1 and chase.cutoff_kind == "junction"
+		and chase.cutoff_eta <= chase.cutoff_window and chase.targets[1].x > game.player.x,
+		"Another officer targets a junction ahead that it can reach before the thief")
+	check(chase.routes[1][-1] == game.player,
+		"Cutoff route continues toward the thief rather than waiting at the junction")
+	game.cops.assign([Vector2(2, 6), Vector2(10, 9), Vector2(6, 5)])
+	chase.update_routes(game, chase.REPLAN_INTERVAL)
+	check(chase.primary_officer == 2 and chase.targets[2] == game.player,
+		"Meaningfully shorter ETA hands direct pressure to another officer")
+	game.cops.assign([Vector2(14, 2), Vector2(17, 2), Vector2(14, 3)])
+	game.player = Vector2(14.1, 2.1)
+	chase.clear()
+	# Sampled history of one clockwise lap around the real building at (15,3).
+	for cell in [Vector2(14, 2), Vector2(15, 2), Vector2(16, 2), Vector2(17, 2), Vector2(18, 2),
+		Vector2(18, 3), Vector2(18, 4), Vector2(18, 5), Vector2(18, 6), Vector2(17, 6),
+		Vector2(16, 6), Vector2(15, 6), Vector2(14, 6), Vector2(14, 5), Vector2(14, 4), Vector2(14, 3)]:
+		chase.remember_cell(cell + Vector2(0.1, 0.1), 0.25)
+	chase.record_displacement(Vector2(0.14, 0), 0.05)
+	chase.update_routes(game, 0.05)
+	var loop_options: Array = chase.predict_junctions(game, game.player, Vector2.RIGHT)
+	check(loop_options.any(func(candidate: Dictionary) -> bool: return candidate.kind == "loop"),
+		"Returning to a street after a lap exposes prior-route junctions")
+	check(chase.cutoff_kind == "loop" and chase.cutoff_officer != chase.primary_officer
+		and chase.cutoff_eta <= chase.cutoff_window, "Repeated route yields a feasible alternate cutoff")
+	game.immunity = 0.0
+	var time_left: float = game.remaining
+	game.catch_player()
+	check(chase.trail_cells.is_empty() and chase.cutoff_officer == -1 and chase.primary_officer == -1
+		and game.player == game.ALPHA_BANK and game.diamond and game.remaining == time_left,
+		"Bank respawn clears cutoff and loop trail without resetting extraction")
