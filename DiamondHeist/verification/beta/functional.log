@@ -1,0 +1,135 @@
+Command: godot --path DiamondHeist --headless --script res://functional_tests.gd
+Exit: 0
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: FD-04: entry point still opens Title
+PASS: Alpha city and eight spawn choices remain unchanged
+PASS: Title waits for a start input before selecting a spawn and stays silent
+PASS: Title blocks movement, pursuit, collision damage, countdown and footsteps
+PASS: FD-01: pickup retains HUD diamond state and starts 150-second extraction
+PASS: FD-01: redundant red bank acquisition/alarm draw is absent
+PASS: Alpha real elapsed-time countdown retained
+PASS: FD-01/04: delivery preserves actual lives and time in MM:SS
+PASS: FD-04: title screen freezes movement and countdown
+PASS: FD-04: won screen freezes movement and countdown
+PASS: FD-04: lost screen freezes movement and countdown
+PASS: FD-04: timeout shows the time-expired reason even with lives remaining
+PASS: FD-04: delivery after defeat is rejected
+PASS: FD-04: title / 4194309 resets all added session state and audio
+PASS: FD-04: title / 32 resets all added session state and audio
+PASS: FD-04: title / 82 resets all added session state and audio
+PASS: FD-04: title / 1 resets all added session state and audio
+PASS: FD-04: won / 4194309 resets all added session state and audio
+PASS: FD-04: won / 32 resets all added session state and audio
+PASS: FD-04: won / 82 resets all added session state and audio
+PASS: FD-04: won / 1 resets all added session state and audio
+PASS: FD-04: lost / 4194309 resets all added session state and audio
+PASS: FD-04: lost / 32 resets all added session state and audio
+PASS: FD-04: lost / 82 resets all added session state and audio
+PASS: FD-04: lost / 1 resets all added session state and audio
+PASS: FD-02: exactly three clear, navigable officer spawns
+PASS: FD-02: police stationary before diamond acquisition
+PASS: FD-02: officer 1 activates after acquisition
+PASS: FD-02: officer 2 activates after acquisition
+PASS: FD-02: officer 3 activates after acquisition
+PASS: FD-02: officer 1 safely reaches target (2.0, 6.0) from spawn
+PASS: FD-02: officer 1 safely reaches target (6.0, 6.0) from spawn
+PASS: FD-02: officer 1 safely reaches target (10.0, 6.0) from spawn
+PASS: FD-02: officer 1 safely reaches target (14.0, 6.0) from spawn
+PASS: FD-02: officer 1 safely reaches target (18.0, 6.0) from spawn
+PASS: FD-02: officer 1 safely reaches target (6.0, 10.0) from spawn
+PASS: FD-02: officer 1 safely reaches target (10.0, 14.0) from spawn
+PASS: FD-02: officer 1 safely reaches target (14.0, 14.0) from spawn
+PASS: FD-02: officer 1 safely reaches target (1.7, 1.7) from spawn
+PASS: FD-02: officer 1 safely reaches target (20.0, 20.0) from spawn
+PASS: FD-02: officer 2 safely reaches target (2.0, 6.0) from spawn
+PASS: FD-02: officer 2 safely reaches target (6.0, 6.0) from spawn
+PASS: FD-02: officer 2 safely reaches target (10.0, 6.0) from spawn
+PASS: FD-02: officer 2 safely reaches target (14.0, 6.0) from spawn
+PASS: FD-02: officer 2 safely reaches target (18.0, 6.0) from spawn
+PASS: FD-02: officer 2 safely reaches target (6.0, 10.0) from spawn
+PASS: FD-02: officer 2 safely reaches target (10.0, 14.0) from spawn
+PASS: FD-02: officer 2 safely reaches target (14.0, 14.0) from spawn
+PASS: FD-02: officer 2 safely reaches target (1.7, 1.7) from spawn
+PASS: FD-02: officer 2 safely reaches target (20.0, 20.0) from spawn
+PASS: FD-02: officer 3 safely reaches target (2.0, 6.0) from spawn
+PASS: FD-02: officer 3 safely reaches target (6.0, 6.0) from spawn
+PASS: FD-02: officer 3 safely reaches target (10.0, 6.0) from spawn
+PASS: FD-02: officer 3 safely reaches target (14.0, 6.0) from spawn
+PASS: FD-02: officer 3 safely reaches target (18.0, 6.0) from spawn
+PASS: FD-02: officer 3 safely reaches target (6.0, 10.0) from spawn
+PASS: FD-02: officer 3 safely reaches target (10.0, 14.0) from spawn
+PASS: FD-02: officer 3 safely reaches target (14.0, 14.0) from spawn
+PASS: FD-02: officer 3 safely reaches target (1.7, 1.7) from spawn
+PASS: FD-02: officer 3 safely reaches target (20.0, 20.0) from spawn
+PASS: FD-02: officer 1 retains base speed at alarm 0 (no timed difficulty)
+PASS: FD-02: officer 1 retains base speed at alarm 45 (no timed difficulty)
+PASS: FD-02: officer 1 retains base speed at alarm 90 (no timed difficulty)
+PASS: FD-02: officer 2 retains base speed at alarm 0 (no timed difficulty)
+PASS: FD-02: officer 2 retains base speed at alarm 45 (no timed difficulty)
+PASS: FD-02: officer 2 retains base speed at alarm 90 (no timed difficulty)
+PASS: FD-02: officer 3 retains base speed at alarm 0 (no timed difficulty)
+PASS: FD-02: officer 3 retains base speed at alarm 45 (no timed difficulty)
+PASS: FD-02: officer 3 retains base speed at alarm 90 (no timed difficulty)
+PASS: FD-02: invalid target (-1.0, 2.0) holds police safely
+PASS: FD-02: invalid target (22.0, 2.0) holds police safely
+PASS: FD-02: invalid target (4.0, 4.0) holds police safely
+PASS: FD-02: disconnected path does not cause direct obstacle crossing
+PASS: FD-02: police retry when path becomes available
+PASS: FD-02/03: officer 1 contact costs one life, retains diamond/time, respawns at bank before checkpoint
+PASS: FD-03: repeat contact during protection cannot remove another life
+PASS: FD-02/03: officer 2 contact costs one life, retains diamond/time, respawns at bank before checkpoint
+PASS: FD-03: repeat contact during protection cannot remove another life
+PASS: FD-02/03: officer 3 contact costs one life, retains diamond/time, respawns at bank before checkpoint
+PASS: FD-03: repeat contact during protection cannot remove another life
+PASS: FD-03: sanctuary accessible from (2.0, 6.0)
+PASS: FD-03: sanctuary accessible from (6.0, 6.0)
+PASS: FD-03: sanctuary accessible from (10.0, 6.0)
+PASS: FD-03: sanctuary accessible from (14.0, 6.0)
+PASS: FD-03: sanctuary accessible from (18.0, 6.0)
+PASS: FD-03: sanctuary accessible from (6.0, 10.0)
+PASS: FD-03: sanctuary accessible from (10.0, 14.0)
+PASS: FD-03: sanctuary accessible from (14.0, 14.0)
+PASS: FD-03: sanctuary activates checkpoint without healing or stopping timer
+PASS: FD-03: sanctuary blocks all police/contact while countdown continues
+PASS: FD-03: checkpoint respawn retains objective, timer, valid position and three-second protection
+PASS: FD-03: invulnerability persists for 2.99 seconds, timer continues
+PASS: FD-03: contact can cost one life after protection expires
+PASS: FD-03/04: third life lost triggers Lost with correct reason
+PASS: FD-03/04: restart clears checkpoint, damage and immunity and selects a new-session spawn
+PASS: FD-03: pre-theft sanctuary can save checkpoint without starting extraction
+PASS: FD-03: pre-theft checkpoint remains valid after acquisition
+PASS: Beta audio: original cue types survive in the fixed eight-voice pool
+PASS: FD audio step: valid non-looping generated PCM
+PASS: FD audio win: valid non-looping generated PCM
+PASS: FD audio defeat: valid non-looping generated PCM
+PASS: FD audio diamond: valid non-looping generated PCM
+PASS: FD audio pursuit: valid non-looping generated PCM
+PASS: FD audio checkpoint: valid non-looping generated PCM
+PASS: FD audio damage: valid non-looping generated PCM
+PASS: FD-05: idle is silent
+PASS: FD-05: actual displacement starts walking cue
+PASS: FD-05: Shift uses sprint cadence without another audio instance
+PASS: FD-05: release stops movement audio immediately
+PASS: FD-05: pressing into solid perimeter without moving is silent
+PASS: FD-05: repeated movement/restarts do not accumulate voices or playback
+PASS: FD-06: delivery plays victory cue, attempt 1
+PASS: FD-06: result input/frames do not replay victory cue
+PASS: FD-06: delivery plays victory cue, attempt 2
+PASS: FD-06: result input/frames do not replay victory cue
+PASS: FD-07: timeout defeat plays defeat cue once
+PASS: FD-07: timeout loss screen cannot replay cue
+PASS: FD-07: restart rearms result audio cleanly
+PASS: FD-07: lives defeat plays defeat cue once
+PASS: FD-07: lives loss screen cannot replay cue
+PASS: FD-07: restart rearms result audio cleanly
+PASS: Scope: extended chase never initializes weapon state, aiming or projectiles
+PASS: Beta laser gates do not damage a player waiting in sanctuary
+PASS: Scope: Beta audio stays in its own component without the prototype pool
+PASS: Scope/state: police stop on title screen
+PASS: Scope/state: police stop on won screen
+PASS: Scope/state: police stop on lost screen
+FUNCTIONAL RESULT: 0 failures / 127 assertions
+WARNING: 45 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)

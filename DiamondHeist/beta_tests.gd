@@ -22,6 +22,7 @@ func run() -> void:
 	root.add_child(game)
 	game.set_process(false)
 	test_lasers(game)
+	test_gate_bypass(game)
 	test_audio(game)
 	game.functional_audio.reset_session()
 	for voice in game.functional_audio.music_voices:
@@ -33,7 +34,9 @@ func run() -> void:
 
 func test_lasers(game: Node) -> void:
 	game.reset_game()
-	check(not game.blocked(game.ALPHA_BANK) and not game.blocked(game.SAFE),
+	check(not game.blocked(game.ALPHA_BANK) and not game.blocked(game.SAFE)
+		and not game.nav.is_point_solid(Vector2i(game.ALPHA_BANK.floor()))
+		and not game.nav.is_point_solid(Vector2i(game.SAFE.floor())),
 		"Both respawn anchors are within the playable map and clear of buildings")
 	for gate in 4:
 		check(not game.laser_active(gate), "Gate %d is inactive before theft" % gate)
@@ -81,6 +84,28 @@ func test_lasers(game: Node) -> void:
 	game._process(0.05)
 	check(game.lives == 3 and game.state == "lost" and game.message.contains("TIME EXPIRED"),
 		"Timeout takes precedence over contact on the expiration frame")
+
+
+func test_gate_bypass(game: Node) -> void:
+	for phase in [0.0, 2.5]:
+		acquire(game)
+		game.alarm_time = phase
+		var clear := true
+		var time_used := 0.0
+		for waypoint in [Vector2(0.6, 1.7), Vector2(0.6, 21.4), Vector2(20, 21.4), game.HOME]:
+			for tick in 600:
+				var previous: Vector2 = game.player
+				var motion: Vector2 = previous.direction_to(waypoint) * minf(2.8 / 60.0, previous.distance_to(waypoint))
+				game.player = game.move_actor(previous, motion)
+				game.update_beta_lasers(previous)
+				time_used += 1.0 / 60.0
+				if game.lives != 3 or game.blocked(game.player):
+					clear = false
+					break
+				if game.player.distance_to(waypoint) < 0.001:
+					break
+			clear = clear and game.player.distance_to(waypoint) < 0.001
+		check(clear and time_used < 150.0, "Perimeter bypass reaches hideout safely at gate phase %.1f" % phase)
 
 
 func test_audio(game: Node) -> void:

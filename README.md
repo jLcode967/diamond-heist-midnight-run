@@ -4,8 +4,10 @@ A single-player isometric heist game by **DJGames**, built in Godot 4 for
 Windows. Steal the diamond, evade police, and reach the hideout before the
 150-second escape timer expires.
 
-The active build is the **Functional Demonstration**, ready as the baseline
-for Beta development. Beta and a standalone Windows release are pending.
+The local `beta-development` branch adds bank respawns, four cycling laser
+gates, and complete audio to the verified Functional Demonstration baseline.
+Role-based pursuit awaits the team research. Pause awaits sponsor approval.
+The December 1 demonstration and December 11 delivery are planned milestones.
 
 ## Play
 
@@ -20,9 +22,12 @@ installation, set `DIAMOND_HEIST_GODOT` to the executable's full path.
 | Hold Shift | Sprint |
 | E | Acquire the diamond or deliver it |
 | R | Restart during play |
+| M, N, V | Master mute, music, and sound effects toggles |
 | Enter, Space, R, or left-click | Start from Title or restart from Won/Lost |
 
 ## Documentation
+
+- [Beta report](DiamondHeist/BETA_REPORT.md) covers scope, verification, and outstanding checks.
 
 - [Technical README](DiamondHeist/README.md) covers gameplay, test commands, and milestone tags.
 - [Functional Demonstration report](DiamondHeist/FUNCTIONAL_DEMO_REPORT.md) and [verified results](DiamondHeist/verification/consolidation/README.md) record implementation and testing.

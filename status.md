@@ -82,3 +82,13 @@ The active Git root is Diamond-Heist/Diamond-Heist-DJGames, relative to the
 COMP-214 course folder. The Godot entry point is DiamondHeist/project.godot
 inside that checkout. Verified archives and verification logs are in the
 adjacent Diamond-Heist-Archives directory under Diamond-Heist.
+
+
+## Beta development - November 29, 2026
+
+Local branch beta-development extends main at 170c2af. Bank and sanctuary
+respawns, four laser cycles, seven effects, music and M/N/V controls are
+implemented and tested. Role-based pursuit is deferred pending accessible
+team research. Pause is deferred pending confirmed sponsor approval.
+The December 1 demonstration requires human play and listening checks.
+See [Beta verification](DiamondHeist/BETA_REPORT.md).

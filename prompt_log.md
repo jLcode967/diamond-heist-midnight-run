@@ -82,7 +82,7 @@ preserved victory time. Godot Alpha tests passed with zero failures and graphica
 captures were regenerated and inspected. Human game feel remains unverified.
 
 
-## November 16, 2026 ? Alpha start/restart controls
+## November 16, 2026 — Alpha start/restart controls
 
 User requested Enter, Space, R and left-click from Title/Won/Lost, updated
 screen instructions and README.md, and Alpha regression verification without
@@ -160,7 +160,7 @@ The final documentation-only reference update preserves both commits and adds
 no gameplay changes. Branch: functional-demo-2026-11-27 in this isolated checkout.
 
 
-## Canonical repository consolidation ? November 29, 2026
+## Canonical repository consolidation — November 29, 2026
 
 The team requested full backups, a canonical checkout from the nested
 Functional Demo repository, review of the separate screen patches, verified
@@ -216,3 +216,28 @@ repair evidence for numeric settings and test records already documented
 there. Removed the redundant text README after consolidating its contents.
 Earlier references in dated milestone records describe the files present
 at those milestones.
+
+
+## GitHub publication - November 29, 2026
+
+The user reported completing the GitHub publication. At Beta intake, local
+main and the local origin/main tracking ref both pointed at 170c2af. This
+entry records the user-performed publication. No network verification,
+Beta push, merge, or tag was performed for this work.
+
+## Beta implementation - November 29, 2026
+
+The user requested baseline tests, issue corrections, approved laser/audio
+packages, gated pursuit and pause, and reproducible validation. Reviewed
+the available scope, design, requirements plan, Issue Log and pause request.
+Two IDE attachment paths were unavailable. No supplied pursuit research
+or verifiable pause approval was found, so BETA-01 and BETA-07 were deferred.
+Created beta-development from 170c2af after checking the clean main and
+recorded passing Alpha and Functional baselines. Implemented bank respawn
+with sanctuary fallback after activation, four timed laser segments using
+shared damage, seven cues, looping stems and in-session M/N/V preferences.
+Integrated Alpha, Functional, Beta and prototype suites passed 132, 127,
+56 and 226 checks respectively. Inspected nine scripted captures. Verbose
+Godot isolated the intermittent shutdown diagnostic to WAV playback
+resources. The Beta report records commands, commits, and pending manual
+checks. External project-management documents were not edited.

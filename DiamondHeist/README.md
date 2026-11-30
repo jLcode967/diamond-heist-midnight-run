@@ -1,12 +1,10 @@
-# Diamond Heist — Midnight Run: Functional Demonstration
+# Diamond Heist — Midnight Run: Beta development
 
 DJGames • Godot 4 • Windows PC
 
-**Active build.** Open [`project.godot`](project.godot) from the active
-`Diamond-Heist-DJGames` repository. The active
-build is the Functional Demonstration with the reviewed Title and result
-screen refinements. Beta development and a standalone Windows release are
-pending.
+**Active build on this branch.** The authorized Beta packages extend the
+Functional Demonstration. See the [Beta report](BETA_REPORT.md) for evidence,
+deferred packages, and manual checks.
 
 Import `project.godot` into Godot 4 and press **F5**, or double-click
 `Play.cmd` on Windows. The launcher checks the local course installation. For another
@@ -18,7 +16,8 @@ used for consolidation verification.
 | --- | --- |
 | Title | Enter, Space, R, or left-click anywhere starts a new game |
 | Won / Lost | Enter, Space, R, or left-click anywhere restarts |
-| Playing | WASD / arrows move; hold Shift to sprint; E acquires/delivers; R restarts |
+| Playing | WASD / arrows move, hold Shift to sprint, E acquires or delivers, R restarts |
+| Any screen | M toggles master mute, N toggles music, V toggles effects |
 
 Each start or restart selects one of eight fixed street positions. Repeats are
 allowed. The city, buildings, northern bank and southern hideout remain fixed.
@@ -27,8 +26,8 @@ Navigate to the bank and press E near the diamond. Acquisition starts the
 150-second countdown. Reach the hideout and press E to deliver and win.
 Three police officers stand at their street spawns until pickup, then chase
 around buildings. Police carry no weapons. Contact costs one life. After a
-nonfatal hit, retain the diamond and respawn at this run's initial randomized
-position or the activated sanctuary, with three seconds of protection.
+nonfatal hit, retain the diamond and respawn at the northern bank or at the
+activated sanctuary, with three seconds of protection.
 
 Enter the green sanctuary at (11,11) to save the checkpoint. It blocks police
 contact, does not heal, and does not stop the countdown. Police remain outside
@@ -46,32 +45,39 @@ screens freeze gameplay until a start/restart input is pressed.
 The Title screen shows the objective, controls, and escape rules before a run
 begins. BUSTED explains whether the police took the last life or time expired.
 
-Only three sound types run: generated footsteps, victory and defeat. One movement
-voice and one outcome voice are reused. Footsteps require actual movement and
-stop on idle, respawn, restart or an end screen; result cues play once per run.
+Four fixed security laser gates cycle once extraction begins. Dashed gates
+are safe and red gates cost one life on contact. Each gate spends 2.5 seconds
+in each phase. Gates have independent offsets, and police can pass through.
 
-Deferred and inactive: police shooting/aiming/projectiles, weapons, lasers,
-the other four SFX, music, M/N/V preferences, timed pursuit escalation and pause.
-The original sources/assets remain in `game.gd` / `full_game.tscn`. That scene is
-a separately retained historical prototype, not the FD demonstration entry point.
+Music starts off and effects start on. The HUD shows master mute and the
+individual music and effects preferences, which survive restarts. Seven
+effects cover movement, acquisition, pursuit activation, checkpoint,
+damage, victory, and defeat. The included theme and pursuit tracks loop
+together when enabled.
+
+Police retain Functional Demonstration chase behavior. Pause and role-based
+pursuit remain deferred. Weapons, shooting, warning phases, and difficulty
+escalation are outside this build. The separate `full_game.tscn` retains the
+historical prototype.
 
 Run tests from this directory (replace `godot` with your actual executable):
 
 ```text
 godot --headless --path . --script res://alpha_tests.gd
 godot --headless --path . --script res://functional_tests.gd
+godot --headless --path . --script res://beta_tests.gd
 godot --headless --path . --script res://tests.gd
 ```
 
-The third command checks the retained prototype in isolation. It is not the
+The last command checks the retained prototype in isolation. It is not the
 acceptance suite for the active FD entry point.
 
-Render nine scripted Functional Demo captures using a graphical renderer.
-The default destination is `user://functional-preview`. Pass a new directory
+Render nine scripted Beta captures using a graphical renderer.
+The default destination is `user://beta-preview`. Pass a new directory
 after `--` to keep each run separate.
 
 ```text
-godot --path . --script res://functional_preview.gd -- res://verification/local-preview
+godot --path . --script res://beta_preview.gd -- res://verification/local-beta-preview
 ```
 
 ## Milestone history
@@ -108,7 +114,7 @@ verification record for counts and test details.
 ## Historical Development Notes
 
 These notes describe earlier builds. Use the gameplay and controls above for
-the active Functional Demonstration.
+the active Beta build.
 
 ### Alpha groundwork
 
