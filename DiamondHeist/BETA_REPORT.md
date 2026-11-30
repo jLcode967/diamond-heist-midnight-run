@@ -26,7 +26,7 @@ sponsor sign-off, acceptance result, or development hours were inferred.
 
 | Requirement | Result | Implementation and evidence |
 | --- | --- | --- |
-| BETA-01 | Implemented and refined | Route-time pressure handoff, timely junction cutoffs, repeat-route prediction, bounded coordinated fallback, and live escape tests. |
+| BETA-01 | Implemented and refined | Direct pressure with two independent, time-bounded approaches when viable. Measured over full perimeter circuits and repeated building loops against `2b614a8`. Human balance check pending. |
 | BETA-02 | Implemented | Police and lasers share damage handling. Before activation, recovery is at the northern bank. After activation, recovery is at sanctuary. Nonfatal hits retain the objective and time and give three seconds of protection. Final-life loss does not respawn. |
 | BETA-03 | Implemented | Retained the four fixed prototype segments as two barriers, for placement only. Extraction uses two equal 2.5-second phases and offsets of 0, 1.25, 2.5 and 3.75 seconds. Dashed is safe, solid red damages. Swept contact follows the collision-limited X/Y movement, and police ignore the barriers. Timeout wins priority on the expiry frame. A perimeter bypass was exercised in both complementary phase configurations. |
 | BETA-04 | Implemented | Retained original movement, victory, and defeat PCM. Adapted diamond, pursuit, checkpoint, and damage PCM from the historical generator. Pursuit sounds once on extraction activation; rejected hits and repeated interaction do not replay event cues. |
@@ -338,6 +338,115 @@ certificate-store diagnostic occurred in these recorded runs.
 Existing laser, audio, recovery, screen-state, and sanctuary checks passed.
 The separate effectiveness commit changes `pursuit.gd`, adds targeted
 `beta_tests.gd` cases, the probe, new evidence, and documentation.
+
+## Persistent anti-tail-chasing refinement · November 30, 2026
+
+The immediate baseline was `2b614a8` on `beta-development`. It rebuilt all
+three routes as direct pursuit before selecting at most one cutoff. Heading
+changes cleared its continuity preference. A 2.4-second forecast stopped at
+walls, the ten-second trail could not cover a perimeter lap, and the two-unit
+triangle detour limit ruled out many interior approaches.
+
+The refinement tracks sustained shared paths or three officers trailing in
+one lane. On perimeter streets, confirmed repeat routes, or after one second
+of convergence, the planner evaluates separate reachable posts for the two
+supporting officers while assigning direct pressure by route ETA. It tests
+interior paths to downstream edge intersections, including a possible corner
+turn. A 34-second trail covers the tested full perimeter laps. The repeat and
+perimeter forecasts look up to 7.2 seconds ahead. The straight prediction keeps
+its shorter horizon.
+
+Arrival at the crossing replaces the two-unit detour cap in this planner.
+Candidates may arrive up to 0.25 seconds late or 2.6 seconds early. The planner
+penalizes overlapping routes and reserves spatially distinct targets. It
+preserves the remaining route across replans, gives short forecast changes
+up to 0.8 seconds of grace, and releases posts on reversal, approach by the
+thief, loss of feasibility, or expiration. Officers can wait briefly at a
+reachable post. Direct pursuit remains available and gets reassessed on the
+next plan when there is no useful cutoff. Sanctuary and reset clear the plans.
+
+### Matched loop results at the shipped speeds
+
+The same [probe](anti_tail_probe.gd) ran on an isolated archive of `2b614a8`
+and the refinement. Each configuration completed three laps on each of three
+perimeter traces, and ten laps on each of two building traces, at both walk
+and sprint speeds. All tested positions respected building, perimeter and
+sanctuary limits. Continuous runs enabled immunity to prevent respawn from
+changing the route. Separate vulnerable runs used the real police contact
+and damage logic and ended at first damage or the lap limit. Both probe modes
+isolated pursuit from the escape timer and lasers. The integrated escape
+below exercised the complete game loop.
+
+Samples were taken at 10 Hz. Single-file time counts bouts of at least one
+second with all three officers behind the thief within 1.1 units of the travel
+line. Overlap is the mean pairwise Jaccard fraction of cells in the next four
+route units, including empty prefixes while an officer waits. Opportunities
+count entries into an observed close forward approach within 1.5 units in a
+clear lane, with the officer crossing, opposing, or moving appreciably slower
+along the thief's line. Contact entries count entries into the 0.65-unit contact
+radius during continuous runs. Reentries can count again. These measures
+use observed positions and movement. Assigned targets are not counted.
+
+| Metric | Original 2.65 / 2.77 / 2.89 | Refined at those speeds | Refined trial at 3.20 / 3.30 / 3.40 |
+| --- | ---: | ---: | ---: |
+| Sustained single-file time, pooled (s) | 197.7 | 40.6 | 14.1 |
+| Longest single-file bout (s) | 6.4 | 4.3 | 2.6 |
+| Mean overlap across trace means | 0.391 | 0.056 | 0.046 |
+| Mean nearest-officer gap across trace means (grid units) | 2.94 | 2.15 | 1.29 |
+| Observed forward/crossing opportunities | 94 | 281 | 505 |
+| Contact-radius entries in continuous runs | 152 | 288 | 464 |
+| Vulnerable traces with an actual life deduction | 8 of 10 | 10 of 10 | 10 of 10 |
+
+Walking perimeter bouts fell from 164.6 to 30.3 seconds, and building-loop
+bouts fell from 31.7 to zero seconds at the shipped speeds. Perimeter sprints
+were mixed. Two traces acquired longer bouts, and the three-trace total rose
+from 1.4 to 10.3 seconds, even though overlap and nearest gap decreased in
+all three. Two perimeter sprints that originally ran the full three laps
+without a hit recorded first hits at 6.2 and 4.0 seconds. The east-building walk
+produced fewer contact entries (82 to 59). The south-building sprint's first
+hit came later (4.7 to 5.2 seconds). Full per-trace values, including the
+separate speed trial, are in [the probe output](verification/beta/anti-tail/loop-comparison.log).
+
+The faster roster tightened the mean gap further but did not increase the
+number of vulnerable traces with a hit. The game retains 2.65 / 2.77 / 2.89
+units per second. The faster roster only runs with the probe's speed flag.
+
+### Integrated regression and replay
+
+The old west/south scripted route won with two lives at the baseline and,
+with the refined police, incurred two hits and missed extraction. The updated
+regression uses a central-street sprint and arrives at the hideout from the
+south. It won with **three lives and 139.32 seconds** remaining with normal
+vulnerability, active police, and live laser phases. This verifies that an
+escape is possible in the integrated build. The interior route and pressure on
+repeated perimeter sprints still need human testing.
+
+| Suite | Passed | Failures | Exit |
+| --- | ---: | ---: | ---: |
+| [Alpha](verification/beta/anti-tail/alpha.log) | 132 | 0 | 0 |
+| [Functional](verification/beta/anti-tail/functional.log) | 127 | 0 | 0 |
+| [Beta](verification/beta/anti-tail/beta.log) | 93 | 0 | 0 |
+| [Separate prototype](verification/beta/anti-tail/prototype.log) | 226 | 0 | 0 |
+
+The first integrated run exposed a GDScript typed-array error when the thief
+was stationary. Using a typed empty forecast restored the stationary and
+sanctuary regressions. Additional checks verify a viable post for each
+supporting officer, commitment through replanning, reassessment after reversal
+and clearing on sanctuary entry. The Windows certificate-store diagnostic and
+the intermittent ObjectDB shutdown diagnostics remain in the logs.
+Pause remains deferred. Earlier logs and prototype behavior are preserved.
+
+```text
+godot --headless --path DiamondHeist --script res://anti_tail_probe.gd
+godot --headless --path DiamondHeist --script res://anti_tail_probe.gd -- --speed-trial
+godot --headless --path DiamondHeist --script res://alpha_tests.gd
+godot --headless --path DiamondHeist --script res://functional_tests.gd
+godot --headless --path DiamondHeist --script res://beta_tests.gd
+godot --headless --path DiamondHeist --script res://tests.gd
+```
+
+For the historical comparison, copy the probe into a scratch archive of
+`2b614a8` and run the first command against that project.
 
 ## Manual demonstration checklist
 

@@ -119,3 +119,16 @@ narrow-lane convergence and easy perimeter escapes remain manual playtest
 items. Shipped speeds are unchanged after a separate speed trial. Alpha
 132, Functional 127, Beta 89 and prototype 226 passed. See the
 [Beta report](DiamondHeist/BETA_REPORT.md) for diagnostics and evidence.
+
+## Persistent anti-tail-chasing refinement · November 30, 2026
+
+Perimeter and repeat-route pursuit now commits supporting officers to reachable
+posts while one officer applies direct pressure. At the existing speeds, the
+scripted comparison reduced sustained single-file time overall and increased
+observed opportunities and damaging contacts. Two sprint traces had longer
+single-file bouts. A separate faster-roster trial remains probe-only.
+All 93 Beta assertions passed, including the integrated escape through the
+interior. [Beta report](DiamondHeist/BETA_REPORT.md)
+
+Human review of repeated perimeter sprints and chase balance remains pending.
+Pause is still deferred pending approval.

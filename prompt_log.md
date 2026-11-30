@@ -277,3 +277,30 @@ while contact timing and the full escape did not consistently improve. The
 probe-only 3.20 / 3.30 / 3.40 trial tightened some gaps. Kept the shipped speeds
 pending human playtests. Recorded actual checks, scenario metrics, and two
 debug captures in the Beta report. Pause remains deferred.
+
+## BETA-01 persistent anti-tail-chasing refinement · November 30, 2026
+
+The user reported continued single-file pursuit on the perimeter and around
+buildings after `2b614a8`. They requested bounded, distinct approaches with
+one direct pursuer, an unchanged navigation architecture, matched comparisons
+at the existing speeds, a separate faster-roster trial, and a local commit.
+
+Diagnosed direct-route replacement on every replan, turn-triggered loss of
+cutoff continuity, a short prediction window, and a tight formation detour
+limit. Added convergence tracking and time-bounded approaches on the same
+AStarGrid2D. The supporting officers can take independent routes to observed
+repeat-loop or forecast perimeter junctions. Arrival-time and reachability
+checks keep these plans tied to a plausible crossing. A reversal, invalid
+approach, expiration, respawn, or sanctuary transition clears stale plans.
+
+Compared 18 complete perimeter laps and 40 building laps per configuration,
+plus ten vulnerable traces. At unchanged speeds, sustained single-file time
+fell from 197.7 to 40.6 seconds and vulnerable runs with an actual hit rose
+from eight to ten. Two sprint traces had more single-file time despite lower
+overlap. The separate faster-roster trial tightened gaps further and remains
+probe-only. Fixed a stationary forecast type error and replaced the old
+scripted escape, which now misses extraction after two hits, with an interior
+route verified under live police and hazards. All 132 Alpha, 127 Functional,
+93 Beta and 226 prototype checks passed after correction. See the Beta report
+for full measurements, diagnostics, and the pending human balance check.
+Pause remains deferred.

@@ -1,0 +1,68 @@
+Configuration baseline
+Roster [2.65, 2.77, 2.89]
+perimeter-cw 2.8 continuous laps=3 seconds=88.0 file=61.6 longest=6.4 overlap=0.497 mean_gap=1.56 opportunities=1 contact_entries=1 clear=true
+perimeter-cw 2.8 live-contact laps=0 seconds=3.6 hits=1 clear=true
+perimeter-cw 3.7 continuous laps=3 seconds=66.6 file=0.0 longest=0.0 overlap=0.193 mean_gap=6.39 opportunities=1 contact_entries=1 clear=true
+perimeter-cw 3.7 live-contact laps=0 seconds=3.1 hits=1 clear=true
+perimeter-ccw 2.8 continuous laps=3 seconds=88.0 file=42.6 longest=6.4 overlap=0.400 mean_gap=1.26 opportunities=2 contact_entries=1 clear=true
+perimeter-ccw 2.8 live-contact laps=1 seconds=43.3 hits=1 clear=true
+perimeter-ccw 3.7 continuous laps=3 seconds=66.6 file=0.0 longest=0.0 overlap=0.171 mean_gap=6.08 opportunities=1 contact_entries=0 clear=true
+perimeter-ccw 3.7 live-contact laps=3 seconds=66.6 hits=0 clear=true
+perimeter-offset 2.8 continuous laps=3 seconds=85.4 file=60.4 longest=6.3 overlap=0.381 mean_gap=1.35 opportunities=1 contact_entries=8 clear=true
+perimeter-offset 2.8 live-contact laps=0 seconds=3.4 hits=1 clear=true
+perimeter-offset 3.7 continuous laps=3 seconds=64.6 file=1.4 longest=1.4 overlap=0.238 mean_gap=6.38 opportunities=1 contact_entries=0 clear=true
+perimeter-offset 3.7 live-contact laps=3 seconds=64.6 hits=0 clear=true
+building-east 2.8 continuous laps=10 seconds=57.3 file=8.3 longest=1.1 overlap=0.461 mean_gap=0.78 opportunities=54 contact_entries=82 clear=true
+building-east 2.8 live-contact laps=0 seconds=1.0 hits=1 clear=true
+building-east 3.7 continuous laps=10 seconds=43.3 file=0.0 longest=0.4 overlap=0.566 mean_gap=2.10 opportunities=3 contact_entries=5 clear=true
+building-east 3.7 live-contact laps=0 seconds=0.8 hits=1 clear=true
+building-south 2.8 continuous laps=10 seconds=57.3 file=23.4 longest=2.8 overlap=0.444 mean_gap=1.20 opportunities=26 contact_entries=52 clear=true
+building-south 2.8 live-contact laps=1 seconds=10.1 hits=1 clear=true
+building-south 3.7 continuous laps=10 seconds=43.3 file=0.0 longest=0.5 overlap=0.557 mean_gap=2.34 opportunities=4 contact_entries=2 clear=true
+building-south 3.7 live-contact laps=1 seconds=4.7 hits=1 clear=true
+
+Configuration refined
+Roster [2.65, 2.77, 2.89]
+perimeter-cw 2.8 continuous laps=3 seconds=88.0 file=9.3 longest=4.3 overlap=0.092 mean_gap=1.17 opportunities=25 contact_entries=23 clear=true
+perimeter-cw 2.8 live-contact laps=0 seconds=3.6 hits=1 clear=true
+perimeter-cw 3.7 continuous laps=3 seconds=66.6 file=4.3 longest=2.2 overlap=0.065 mean_gap=5.17 opportunities=6 contact_entries=5 clear=true
+perimeter-cw 3.7 live-contact laps=0 seconds=3.1 hits=1 clear=true
+perimeter-ccw 2.8 continuous laps=3 seconds=88.0 file=7.5 longest=3.7 overlap=0.070 mean_gap=0.87 opportunities=29 contact_entries=22 clear=true
+perimeter-ccw 2.8 live-contact laps=0 seconds=7.3 hits=1 clear=true
+perimeter-ccw 3.7 continuous laps=3 seconds=66.6 file=0.0 longest=0.0 overlap=0.016 mean_gap=4.35 opportunities=6 contact_entries=4 clear=true
+perimeter-ccw 3.7 live-contact laps=0 seconds=6.2 hits=1 clear=true
+perimeter-offset 2.8 continuous laps=3 seconds=85.4 file=13.5 longest=3.9 overlap=0.095 mean_gap=1.08 opportunities=22 contact_entries=32 clear=true
+perimeter-offset 2.8 live-contact laps=0 seconds=3.4 hits=1 clear=true
+perimeter-offset 3.7 continuous laps=3 seconds=64.6 file=6.0 longest=2.1 overlap=0.122 mean_gap=4.46 opportunities=8 contact_entries=6 clear=true
+perimeter-offset 3.7 live-contact laps=0 seconds=4.0 hits=1 clear=true
+building-east 2.8 continuous laps=10 seconds=57.3 file=0.0 longest=0.6 overlap=0.036 mean_gap=0.77 opportunities=57 contact_entries=59 clear=true
+building-east 2.8 live-contact laps=0 seconds=1.0 hits=1 clear=true
+building-east 3.7 continuous laps=10 seconds=43.3 file=0.0 longest=0.2 overlap=0.025 mean_gap=1.11 opportunities=37 contact_entries=37 clear=true
+building-east 3.7 live-contact laps=0 seconds=0.8 hits=1 clear=true
+building-south 2.8 continuous laps=10 seconds=57.3 file=0.0 longest=0.6 overlap=0.025 mean_gap=1.16 opportunities=52 contact_entries=65 clear=true
+building-south 2.8 live-contact laps=1 seconds=7.6 hits=1 clear=true
+building-south 3.7 continuous laps=10 seconds=43.3 file=0.0 longest=0.0 overlap=0.011 mean_gap=1.39 opportunities=39 contact_entries=35 clear=true
+building-south 3.7 live-contact laps=1 seconds=5.2 hits=1 clear=true
+
+Configuration speed-trial
+Roster [3.2, 3.3, 3.4]
+perimeter-cw 2.8 continuous laps=3 seconds=88.0 file=0.0 longest=0.0 overlap=0.056 mean_gap=1.02 opportunities=83 contact_entries=49 clear=true
+perimeter-cw 2.8 live-contact laps=0 seconds=3.3 hits=1 clear=true
+perimeter-cw 3.7 continuous laps=3 seconds=66.6 file=4.1 longest=2.4 overlap=0.041 mean_gap=2.20 opportunities=20 contact_entries=16 clear=true
+perimeter-cw 3.7 live-contact laps=0 seconds=3.0 hits=1 clear=true
+perimeter-ccw 2.8 continuous laps=3 seconds=88.0 file=1.7 longest=1.7 overlap=0.071 mean_gap=0.72 opportunities=79 contact_entries=44 clear=true
+perimeter-ccw 2.8 live-contact laps=0 seconds=7.0 hits=1 clear=true
+perimeter-ccw 3.7 continuous laps=3 seconds=66.6 file=4.4 longest=2.6 overlap=0.061 mean_gap=2.06 opportunities=18 contact_entries=14 clear=true
+perimeter-ccw 3.7 live-contact laps=0 seconds=5.8 hits=1 clear=true
+perimeter-offset 2.8 continuous laps=3 seconds=85.4 file=0.0 longest=0.0 overlap=0.058 mean_gap=0.97 opportunities=85 contact_entries=54 clear=true
+perimeter-offset 2.8 live-contact laps=0 seconds=3.1 hits=1 clear=true
+perimeter-offset 3.7 continuous laps=3 seconds=64.6 file=2.9 longest=1.5 overlap=0.071 mean_gap=2.13 opportunities=15 contact_entries=14 clear=true
+perimeter-offset 3.7 live-contact laps=0 seconds=2.7 hits=1 clear=true
+building-east 2.8 continuous laps=10 seconds=57.3 file=1.0 longest=1.0 overlap=0.032 mean_gap=0.70 opportunities=55 contact_entries=101 clear=true
+building-east 2.8 live-contact laps=0 seconds=0.9 hits=1 clear=true
+building-east 3.7 continuous laps=10 seconds=43.3 file=0.0 longest=0.0 overlap=0.031 mean_gap=0.91 opportunities=47 contact_entries=40 clear=true
+building-east 3.7 live-contact laps=0 seconds=0.8 hits=1 clear=true
+building-south 2.8 continuous laps=10 seconds=57.3 file=0.0 longest=0.5 overlap=0.029 mean_gap=0.91 opportunities=58 contact_entries=100 clear=true
+building-south 2.8 live-contact laps=0 seconds=3.4 hits=1 clear=true
+building-south 3.7 continuous laps=10 seconds=43.3 file=0.0 longest=0.0 overlap=0.009 mean_gap=1.24 opportunities=45 contact_entries=32 clear=true
+building-south 3.7 live-contact laps=0 seconds=3.0 hits=1 clear=true

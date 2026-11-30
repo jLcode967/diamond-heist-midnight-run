@@ -24,6 +24,7 @@ func run() -> void:
 	test_pursuit(game)
 	test_coordination(game)
 	test_effective_pursuit(game)
+	test_persistent_approaches(game)
 	test_lasers(game)
 	test_gate_bypass(game)
 	test_live_escape(game)
@@ -362,11 +363,11 @@ func test_coordination(game: Node) -> void:
 
 func test_live_escape(game: Node) -> void:
 	acquire(game)
-	# Four actual sprint input legs around the city's west and south edges.
+	# Sprint through the central street and turn into the hideout from the south.
 	# No artificial immunity, disabled hazards, or officer repositioning.
 	physical_key(KEY_SHIFT, true)
 	for leg in [
-		[KEY_A, KEY_W, 0, 0.6, -1],
+		[KEY_D, KEY_S, 0, 10.0, 1],
 		[KEY_A, KEY_S, 1, 21.4, 1],
 		[KEY_D, KEY_S, 0, 20.0, 1],
 		[KEY_D, KEY_W, 1, 20.0, -1],
@@ -426,3 +427,32 @@ func test_effective_pursuit(game: Node) -> void:
 	check(chase.trail_cells.is_empty() and chase.cutoff_officer == -1 and chase.primary_officer == -1
 		and game.player == game.ALPHA_BANK and game.diamond and game.remaining == time_left,
 		"Bank respawn clears cutoff and loop trail without resetting extraction")
+
+
+func test_persistent_approaches(game: Node) -> void:
+	acquire(game)
+	game.immunity = 100.0
+	game.player = Vector2(12, 0.75)
+	game.cops.assign([Vector2(10, 0.75), Vector2(14, 2.6), Vector2(18, 3.3)])
+	var chase = game.pursuit
+	chase.record_displacement(Vector2(0.14, 0), 0.05)
+	chase.update_routes(game, 0.0)
+	var original: Array = chase.approaches.duplicate(true)
+	check(chase.primary_officer == 0 and original[0].is_empty() and not original[1].is_empty()
+		and not original[2].is_empty() and chase.targets[1].distance_to(chase.targets[2]) >= 1.8,
+		"Perimeter leaves one direct pursuer and assigns both available officers distinct reachable approaches")
+	for tick in 8:
+		game.player += Vector2(0.14, 0)
+		game.update_cops(0.05)
+	check(not original[2].is_empty() and chase.approaches[2] == original[2],
+		"Downstream approach retains its target through a periodic replan")
+	chase.record_displacement(Vector2(-0.14, 0), 0.05)
+	for tick in 10:
+		game.player -= Vector2(0.14, 0)
+		game.update_cops(0.05)
+	check(chase.approaches[2] != original[2] and officers_clear(game),
+		"Perimeter reversal releases the obsolete plan without breaking movement bounds")
+	game.player = game.SAFE
+	game.update_cops(0.01)
+	check(chase.planned_guarding and chase.approaches == [{}, {}, {}] and chase.overlap_seconds == 0.0,
+		"Sanctuary instantly clears approach commitments and convergence state")
