@@ -55,10 +55,12 @@ effects cover movement, acquisition, pursuit activation, checkpoint,
 damage, victory, and defeat. The included theme and pursuit tracks loop
 together when enabled.
 
-During extraction, the direct pursuer follows your position, the interceptor
-leads your actual movement, and the flanker looks for a reachable side street.
-Shared streets are possible where routes converge. Officers guard outside
-sanctuary and adjust when you leave or respawn. Pause awaits sponsor approval.
+During extraction, officers close distance first. When two are near enough,
+the direct pursuer favors a short approach, the interceptor favors the
+forward sector, and the flanker favors a lateral route. Reachable approach
+points compress over time and lead into contact pursuit. Narrow or blocked
+streets can force a shared route. Officers guard outside sanctuary and adjust
+when you leave or respawn. Pause awaits sponsor approval.
 Weapons, shooting, warning phases, and difficulty escalation remain excluded. The separate `full_game.tscn` retains the
 historical prototype.
 

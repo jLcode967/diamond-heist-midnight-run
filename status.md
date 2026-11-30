@@ -101,3 +101,11 @@ in 0cd0544. The three officers use direct, predictive and lateral targets and
 retain their base speeds. The comparative probe and rerun tests passed.
 Human escape and pursuit difficulty checks remain open. BETA-07 remains
 deferred pending explicit sponsor approval.
+
+
+## BETA-01 coordination refinement
+
+Distance-first pursuit and bounded triangular approaches are implemented
+locally. The [Beta report](DiamondHeist/BETA_REPORT.md) records comparative
+routes, an 82-assertion Beta run, and one scripted escape with live hazards.
+Human difficulty and escape balance still need review. Pause is deferred.

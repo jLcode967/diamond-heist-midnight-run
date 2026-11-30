@@ -26,7 +26,7 @@ sponsor sign-off, acceptance result, or development hours were inferred.
 
 | Requirement | Result | Implementation and evidence |
 | --- | --- | --- |
-| BETA-01 | Implemented | AStarGrid2D direct pursuer, interceptor using actual displacement, and flanker. Covered by targeted tests and a recorded comparative chase fixture. |
+| BETA-01 | Implemented and refined | AStarGrid2D distance-first closing and coordinated approaches. Covered by role, fallback, formation, contact, and live scripted escape checks. |
 | BETA-02 | Implemented | Police and lasers share damage handling. Before activation, recovery is at the northern bank. After activation, recovery is at sanctuary. Nonfatal hits retain the objective and time and give three seconds of protection. Final-life loss does not respawn. |
 | BETA-03 | Implemented | Retained the four fixed prototype segments as two barriers, for placement only. Extraction uses two equal 2.5-second phases and offsets of 0, 1.25, 2.5 and 3.75 seconds. Dashed is safe, solid red damages. Swept contact follows the collision-limited X/Y movement, and police ignore the barriers. Timeout wins priority on the expiry frame. A perimeter bypass was exercised in both complementary phase configurations. |
 | BETA-04 | Implemented | Retained original movement, victory, and defeat PCM. Adapted diamond, pursuit, checkpoint, and damage PCM from the historical generator. Pursuit sounds once on extraction activation; rejected hits and repeated interaction do not replay event cues. |
@@ -52,7 +52,7 @@ Role-specific targets fit the existing three officers and grid at lower
 implementation and regression cost. No extra path weights, steering, or
 reservations were added.
 
-### BETA-01 implementation and tuning
+### Original BETA-01 implementation and tuning (0cd0544)
 
 - **Direct:** track the current position. **Interceptor:** lead by 1.1 seconds
   of actual, collision-limited displacement velocity. **Flanker:** try a
@@ -134,7 +134,7 @@ suite checks that session restarts reuse the same eight playback nodes.
 No certificate-store diagnostic occurred in the listed runs. Earlier
 historical logs remain intact.
 
-## BETA-01 verification
+## Original BETA-01 verification (48c5774)
 
 | Run | Assertions or checks | Failures | Exit code | Shutdown warning |
 | --- | ---: | ---: | ---: | --- |
@@ -168,6 +168,84 @@ godot --path DiamondHeist --headless --script res://pursuit_probe.gd
 godot --path DiamondHeist --script res://pursuit_probe.gd -- res://verification/beta/pursuit
 ```
 
+## Coordinated triangular pursuit refinement
+
+The user reported that prior officers sometimes separated but often stayed
+far away or converged, and the thief escaped easily. These observations are
+from their playtesting of the prior build. The refinement closes distance
+first, then uses flexible triangular approaches and compression.
+
+- Officers keep their base speeds and close along direct AStarGrid2D routes
+  while distant. On clear rows or columns, they follow the lane without
+  drifting to cell centers.
+- Coordination starts when at least two officers have routes of 6.5 units or
+  less. The exit threshold is 7.25 units. The three sectors are 120 degrees
+  apart, with alternatives at plus or minus 30 degrees when obstructed.
+  Moving orientation follows actual heading with a 36-degree cap per plan,
+  and the center uses a 0.9-second lead capped at 35% of radius. Stationary
+  orientation is seeded from interceptor position.
+- Six permutations are scored for route cost, modest role preferences,
+  short-prefix overlap, and assignment stability. Each slot must lead into
+  pursuit and add at most two units over direct closing. An unavailable slot
+  leaves the direct route intact.
+- Radius compresses from 2.6 to 1.5 units over 1.6 seconds. Officers reaching
+  a post or within 1.6 route units press toward the thief. The post route
+  includes onward pursuit, so it does not stop at an old interception point.
+  Plans refresh at 0.35 seconds, with a 0.12-second minimum for early heading
+  refresh. Sanctuary transitions refresh immediately, and respawn clears
+  assignments and velocity.
+
+### Measured comparison
+
+The same three fixtures were run at [48c5774](verification/beta/coordination/before-48c5774.log)
+and [after refinement](verification/beta/coordination/after.log). Distances
+are grid units. The comparison grants immunity to prevent contact resets.
+
+| Scenario | Measurement | Prior | Refined |
+| --- | --- | ---: | ---: |
+| Far moving corridor | Mean gap at 3 s | 8.278 | 8.090 |
+| Far moving corridor | Nearest gap at 3 s | 6.918 | 6.730 |
+| Close intersection | Mean gap at 1 s | 1.322 | 1.073 |
+| Close intersection | Minimum bearing gap at 1 s | 90.1 degrees | 90.0 degrees |
+| Constrained edge street | Mean gap at 3 s | 4.358 | 4.325 |
+| Constrained edge street | Nearest gap at 3 s | 3.349 | 3.363 |
+| Constrained edge street | Minimum bearing gap at 3 s | 0.3 degrees | 1.4 degrees |
+
+The distant mean gap still grows because two officers are slower than the
+walking thief. Shared narrow streets remain mostly convergent. A separate
+three-street fixture verifies reachable assignments precisely 120 degrees
+apart. Inspected [initial slots](verification/beta/coordination/approach-001.png),
+[transition to pressure](verification/beta/coordination/approach-031.png), and
+[continued closing](verification/beta/coordination/approach-076.png).
+The colored overlays are probe-only.
+
+```text
+godot --path DiamondHeist --headless --script res://coordination_probe.gd
+godot --path DiamondHeist --script res://coordination_probe.gd -- res://verification/local-coordination
+```
+
+Create the fresh capture directory before running the graphical command.
+A separate sprint fixture used actual movement inputs, standard vulnerability,
+live police and lasers. It delivered at the hideout with **two lives and
+136.22 seconds left**. This establishes a viable route in that fixture.
+
+### Integrated verification of the refinement
+
+| Suite | Passing checks | Failures | Exit code | Shutdown warning |
+| --- | ---: | ---: | ---: | --- |
+| [Alpha](verification/beta/coordination/alpha.log) | 132 | 0 | 0 | 14 ObjectDB instances |
+| [Functional](verification/beta/coordination/functional.log) | 127 | 0 | 0 | 56 ObjectDB instances |
+| [Beta](verification/beta/coordination/beta.log) | 82 | 0 | 0 | None in this run |
+| [Prototype](verification/beta/coordination/prototype.log) | 226 | 0 | 0 | 16 ObjectDB instances |
+
+[Editor import](verification/beta/coordination/editor-import.log),
+[startup](verification/beta/coordination/startup.log), and
+[renderer](verification/beta/coordination/render.log) exited 0. No certificate
+store warning appeared. Prior evidence and intermittent shutdown diagnostics
+remain recorded. The refinement commit changes `pursuit.gd` and
+`beta_tests.gd` plus current documentation, the probe and verification evidence.
+Completed Beta mechanics and the deferred pause state remain intact.
+
 ## Manual demonstration checklist
 
 - Start several runs with keyboard and mouse. Check walking, sprinting,
@@ -176,7 +254,9 @@ godot --path DiamondHeist --script res://pursuit_probe.gd -- res://verification/
   escapable and whether red and dashed gates read clearly while moving.
   Try a wide intersection, a narrow street and a sharp reversal. Look for the
   interceptor moving ahead and the flanker taking a side street when available.
-  Record route, remaining time and lives for both a normal and sprint-heavy run.
+  Time how long officers take to close a visible gap. Repeat the same route
+  walking and sprinting, then try a shorter route through laser gates.
+  Record time, remaining lives, and whether a shared lane felt fair.
   Enter and leave sanctuary and watch for wall stalling or rapid target flips.
 - Take one hit before sanctuary, then activate it and take another afterward.
   Confirm the two recovery points, retained diamond, timer, and immunity.

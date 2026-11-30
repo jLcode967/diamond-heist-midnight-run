@@ -1,0 +1,30 @@
+Gameplay baseline: 48c5774
+Command: godot --headless --path DiamondHeist --script res://coordination_probe.gd
+Exit: 0
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+far moving
+0.0s mean=8.000 nearest=7.000 min_angle=0.0 player=(11.0, 6.0) cops=[(2.0, 6.0), (3.0, 6.0), (4.0, 6.0)]
+0.5s mean=8.098 nearest=7.044 min_angle=0.5 player=(12.40001, 6.0) cops=[(3.257005, 6.419001), (4.313925, 6.437975), (5.370845, 6.456948)]
+1.0s mean=8.158 nearest=7.029 min_angle=0.4 player=(13.80003, 6.0) cops=[(4.544167, 6.5), (5.638501, 6.5), (6.789001, 6.5)]
+1.5s mean=8.188 nearest=6.995 min_angle=0.4 player=(15.20004, 6.0) cops=[(5.853333, 6.5), (7.007836, 6.5), (8.222499, 6.5)]
+2.0s mean=8.221 nearest=6.974 min_angle=0.4 player=(16.60005, 6.0) cops=[(7.162498, 6.5), (8.377167, 6.5), (9.644499, 6.5)]
+2.5s mean=8.250 nearest=6.940 min_angle=0.5 player=(18.00006, 6.0) cops=[(8.487495, 6.5), (9.730832, 6.5), (11.078, 6.5)]
+3.0s mean=8.278 nearest=6.918 min_angle=0.5 player=(19.40008, 6.0) cops=[(9.812492, 6.5), (11.10016, 6.5), (12.5, 6.5)]
+close intersection
+0.0s mean=3.833 nearest=3.500 min_angle=90.0 player=(14.0, 14.0) cops=[(10.5, 14.0), (14.0, 10.0), (18.0, 14.0)]
+0.5s mean=2.620 nearest=2.317 min_angle=90.9 player=(14.0, 14.0) cops=[(11.72604, 14.44366), (14.43797, 11.31392), (16.77751, 14.5)]
+1.0s mean=1.322 nearest=1.071 min_angle=90.1 player=(14.0, 14.0) cops=[(13.04955, 14.49354), (14.5, 12.6385), (15.3555, 14.5)]
+1.5s mean=0.292 nearest=0.129 min_angle=32.6 player=(14.0, 14.0) cops=[(14.05268, 14.23982), (14.5, 14.00783), (14.0913, 14.0913)]
+2.0s mean=0.000 nearest=0.000 min_angle=0.0 player=(14.0, 14.0) cops=[(14.0, 14.0), (14.0, 14.0), (14.0, 14.0)]
+2.5s mean=0.000 nearest=0.000 min_angle=0.0 player=(14.0, 14.0) cops=[(14.0, 14.0), (14.0, 14.0), (14.0, 14.0)]
+3.0s mean=0.000 nearest=0.000 min_angle=0.0 player=(14.0, 14.0) cops=[(14.0, 14.0), (14.0, 14.0), (14.0, 14.0)]
+edge street
+0.0s mean=4.000 nearest=3.000 min_angle=0.0 player=(7.0, 1.6) cops=[(2.0, 1.6), (3.0, 1.6), (4.0, 1.6)]
+0.5s mean=4.019 nearest=2.958 min_angle=0.2 player=(8.400002, 1.6) cops=[(3.322064, 1.511863), (4.381931, 1.507871), (5.442655, 1.523205)]
+1.0s mean=4.108 nearest=3.084 min_angle=0.3 player=(9.800015, 1.6) cops=[(4.6325, 1.5), (5.730834, 1.5), (6.741191, 1.992511)]
+1.5s mean=4.219 nearest=3.295 min_angle=0.3 player=(11.20003, 1.6) cops=[(5.941666, 1.5), (7.10017, 1.5), (8.029834, 2.5)]
+2.0s mean=4.274 nearest=3.339 min_angle=0.3 player=(12.60004, 1.6) cops=[(7.250832, 1.5), (8.4695, 1.5), (9.378038, 2.474968)]
+2.5s mean=4.333 nearest=3.381 min_angle=0.3 player=(14.00005, 1.6) cops=[(8.559998, 1.5), (9.823165, 1.5), (10.74083, 2.5)]
+3.0s mean=4.358 nearest=3.349 min_angle=0.3 player=(15.40007, 1.6) cops=[(9.884995, 1.5), (11.1925, 1.5), (12.17433, 2.5)]

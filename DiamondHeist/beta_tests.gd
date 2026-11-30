@@ -22,8 +22,10 @@ func run() -> void:
 	root.add_child(game)
 	game.set_process(false)
 	test_pursuit(game)
+	test_coordination(game)
 	test_lasers(game)
 	test_gate_bypass(game)
+	test_live_escape(game)
 	test_audio(game)
 	game.functional_audio.reset_session()
 	for voice in game.functional_audio.music_voices:
@@ -205,18 +207,13 @@ func test_pursuit(game: Node) -> void:
 	var actual: Vector2 = (game.player - before) / 0.05
 	check(chase.velocity.is_equal_approx(actual) and chase.velocity.x > 2.7,
 		"Lead velocity uses actual player displacement")
-	check(chase.targets[role.DIRECT] == game.player, "Direct plan targets the current player position")
-	check(chase.targets[role.INTERCEPTOR].is_equal_approx(game.player + actual * 1.1),
-		"Interceptor targets a reachable 1.1-second lead")
-	check(absf(chase.targets[role.FLANKER].y - game.player.y) >= 2.49,
-		"Flanker targets a clear lateral approach")
+	check(chase.coordinated and chase.orientation == 0.0,
+		"Close team coordinates against the actual eastbound movement")
 	var clear := true
-	var spread := false
 	for tick in 60:
 		game._process(1.0 / 60.0)
 		clear = clear and officers_clear(game)
-		spread = spread or absf(game.cops[2].y - game.cops[0].y) > 0.55
-	check(clear and spread, "Officers diverge safely from a shared approach")
+	check(clear, "Shared-corridor chase stays clear of buildings and sanctuary")
 	physical_key(KEY_D, false)
 	physical_key(KEY_S, false)
 	physical_key(KEY_A, true)
@@ -312,3 +309,77 @@ func physical_key(code: Key, down: bool) -> void:
 	event.pressed = down
 	Input.parse_input_event(event)
 	Input.flush_buffered_events()
+
+
+func test_coordination(game: Node) -> void:
+	var chase = game.pursuit
+	acquire(game)
+	game.immunity = 100.0
+	game.player = Vector2(11, 6)
+	game.cops.assign([Vector2(2, 6), Vector2(3, 6), Vector2(4, 6)])
+	chase.record_displacement(Vector2(0.14, 0), 0.05)
+	game.update_cops(0.05)
+	check(not chase.coordinated and chase.targets.all(func(point: Vector2) -> bool: return point == game.player)
+		and game.cops[2].is_equal_approx(Vector2(4.1445, 6)),
+		"Distant team closes along clear efficient routes at existing speeds")
+	acquire(game)
+	game.immunity = 100.0
+	game.player = Vector2(8, 14)
+	game.cops.assign([Vector2(6.1, 10.7091), Vector2(11.8, 14), Vector2(6.1, 17.2909)])
+	chase.update_routes(game, 0.0)
+	var assignments: Array = chase.assigned_slots.duplicate()
+	var angles_clear := true
+	for i in 3:
+		var ray: Vector2 = game.player.direction_to(chase.targets[i])
+		angles_clear = angles_clear and not game.blocked(chase.targets[i])
+		angles_clear = angles_clear and chase.targets[i].distance_to(game.SAFE) >= game.COP_EXCLUSION_RADIUS
+		for j in i:
+			var angle := rad_to_deg(absf(ray.angle_to(game.player.direction_to(chase.targets[j]))))
+			angles_clear = angles_clear and absf(angle - 120.0) < 0.5
+	var distinct := assignments.count(0) == 1 and assignments.count(1) == 1 and assignments.count(2) == 1
+	check(chase.coordinated and distinct and angles_clear,
+		"Clear intersection supports three distinct reachable 120-degree approaches")
+	chase.update_routes(game, 0.10)
+	check(chase.assigned_slots == assignments and is_equal_approx(chase.plan_age, 0.10),
+		"Stable heading keeps cached assignments within refresh interval")
+	chase.update_routes(game, 0.25)
+	check(chase.formation_radius < chase.INITIAL_RADIUS and chase.formation_radius > chase.FINAL_RADIUS,
+		"Nearby team gradually compresses its approach radius")
+	chase.update_routes(game, 1.6)
+	check(is_equal_approx(chase.formation_radius, chase.FINAL_RADIUS),
+		"Compression has a stable lower bound")
+	var cleared := true
+	for tick in 180:
+		game.update_cops(1.0 / 60.0)
+		cleared = cleared and officers_clear(game)
+	check(cleared and game.cops.all(func(cop: Vector2) -> bool: return cop.distance_to(game.player) < 0.65),
+		"Officers continue through approach posts into contact range without collisions")
+	game.player = game.SAFE
+	game.update_cops(0.01)
+	check(chase.planned_guarding and not chase.coordinated and chase.assigned_slots == [-1, -1, -1],
+		"Sanctuary transition immediately drops formation assignments")
+
+func test_live_escape(game: Node) -> void:
+	acquire(game)
+	# Four actual sprint input legs around the city's west and south edges.
+	# No artificial immunity, disabled hazards, or officer repositioning.
+	physical_key(KEY_SHIFT, true)
+	for leg in [
+		[KEY_A, KEY_W, 0, 0.6, -1],
+		[KEY_A, KEY_S, 1, 21.4, 1],
+		[KEY_D, KEY_S, 0, 20.0, 1],
+		[KEY_D, KEY_W, 1, 20.0, -1],
+	]:
+		physical_key(leg[0], true)
+		physical_key(leg[1], true)
+		for tick in 500:
+			if (game.player[leg[2]] - leg[3]) * leg[4] >= 0.0 or game.state != "playing":
+				break
+			game._process(1.0 / 60.0)
+		physical_key(leg[0], false)
+		physical_key(leg[1], false)
+	physical_key(KEY_SHIFT, false)
+	game.interact()
+	print("SCRIPTED ESCAPE: %s, %d lives, %.2f seconds left" % [game.state, game.lives, game.remaining])
+	check(game.state == "won" and game.lives > 0 and game.remaining > 0.0,
+		"One scripted sprint route can deliver with live police and solid hazards")

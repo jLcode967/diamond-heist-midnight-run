@@ -253,3 +253,14 @@ respawn invalidation. The before/after shared-corridor probe recorded earlier
 divergence in that fixture. Alpha, Functional, Beta and prototype suites
 passed 132, 127, 76 and 226 assertions respectively. Inspected three scripted
 route captures. No human play or sponsor approval is claimed.
+
+
+## BETA-01 coordinated pursuit refinement
+
+The user reported that prior officers still converged, stayed too far away,
+and were easy to escape. Added route-distance activation, bounded triangular
+assignment, lane closing, and compression into contact pressure. Compared
+three fixtures against 48c5774. Inspected three probe captures and reran
+132 Alpha, 127 Functional, 82 Beta and 226 prototype checks successfully.
+The scripted vulnerable sprint delivered with two lives and 136.22 seconds.
+Human verification of the refinement remains open.

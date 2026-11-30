@@ -5,8 +5,8 @@ Windows. Steal the diamond, evade police, and reach the hideout before the
 150-second escape timer expires.
 
 The local `beta-development` branch adds bank respawns, four cycling laser
-gates, complete audio, and role-based pursuit to the verified Functional
-Demonstration baseline. Pause awaits sponsor approval.
+gates, complete audio, and coordinated police pursuit to the verified
+Functional Demonstration baseline. Pause awaits sponsor approval.
 The December 1 demonstration and December 11 delivery are planned milestones.
 
 ## Play

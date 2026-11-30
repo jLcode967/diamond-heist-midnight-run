@@ -1,12 +1,19 @@
 extends RefCounted
-## Role-specific targets on a police grid with hard sanctuary exclusion.
+## Team approach planning on a police grid with hard sanctuary exclusion.
 
 enum Role { DIRECT, INTERCEPTOR, FLANKER }
 const ROLES := [Role.DIRECT, Role.INTERCEPTOR, Role.FLANKER]
 const REPLAN_INTERVAL := 0.35
 const EARLY_REPLAN_MIN := 0.12
-const LEAD_SECONDS := 1.1
-const FLANK_DISTANCE := 2.5
+const LEAD_SECONDS := 0.9
+const JOIN_DISTANCE := 6.5
+const LEAVE_DISTANCE := 7.25
+const INITIAL_RADIUS := 2.6
+const FINAL_RADIUS := 1.5
+const COMPRESSION_SECONDS := 1.6
+const MAX_DETOUR := 2.0
+const PRESS_DISTANCE := 1.6
+const ASSIGNMENTS := [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]]
 const STOP_SPEED := 0.1
 const SANCTUARY_GRID_MARGIN := 0.36
 
@@ -18,7 +25,12 @@ var cursors: Array[int] = []
 var plan_age := REPLAN_INTERVAL
 var planned_heading := Vector2.ZERO
 var planned_guarding := false
-var flank_side := 0.0
+var coordinated := false
+var formation_time := 0.0
+var formation_radius := INITIAL_RADIUS
+var orientation := 0.0
+var assigned_slots: Array[int] = [-1, -1, -1]
+var pressing: Array[bool] = [false, false, false]
 
 func build(game: Node) -> void:
 	grid.region = game.nav.region
@@ -42,7 +54,7 @@ func clear() -> void:
 	plan_age = REPLAN_INTERVAL
 	planned_heading = Vector2.ZERO
 	planned_guarding = false
-	flank_side = 0.0
+	reset_formation()
 
 func record_displacement(displacement: Vector2, delta: float) -> void:
 	velocity = displacement / delta if delta > 0.0 else Vector2.ZERO
@@ -57,73 +69,203 @@ func update_routes(game: Node, delta: float) -> void:
 	if routes.size() == ROLES.size() and plan_age < REPLAN_INTERVAL and guarding == planned_guarding:
 		if not turned or plan_age < EARLY_REPLAN_MIN:
 			return
-	if turned or guarding != planned_guarding:
-		flank_side = 0.0
+	var elapsed := plan_age
 	plan_age = 0.0
 	planned_heading = heading
 	planned_guarding = guarding
-	routes.clear()
-	targets.clear()
-	cursors.clear()
-	for i in ROLES.size():
-		var route := plan_role(game, i, heading, guarding)
-		routes.append(route)
-		targets.append(route[-1] if not route.is_empty() else game.cops[i])
-		cursors.append(0)
-
-func plan_role(game: Node, index: int, heading: Vector2, guarding: bool) -> PackedVector2Array:
-	var from: Vector2 = game.cops[index]
-	var player: Vector2 = game.player
-	if not player.is_finite() or game.blocked(player):
-		return PackedVector2Array()
 	if guarding:
-		var angle := float(index) * TAU / ROLES.size()
-		for offset in [0.0, PI / 3.0, -PI / 3.0]:
-			var guard_point: Vector2 = game.SAFE + Vector2.from_angle(angle + offset) * 3.2
-			var route := route_to(game, from, guard_point)
-			if not route.is_empty():
-				return route
-		return PackedVector2Array()
-	var direct := route_to(game, from, player)
-	if heading == Vector2.ZERO:
-		return direct
-	match ROLES[index]:
-		Role.INTERCEPTOR:
-			var route := route_to(game, from, player + velocity * LEAD_SECONDS)
-			if not route.is_empty():
-				return route
-		Role.FLANKER:
-			var first_valid := PackedVector2Array()
-			var first_side := 0.0
-			var sides := [1.0, -1.0] if flank_side == 0.0 else [flank_side, -flank_side]
-			for side in sides:
-				var approach: Vector2 = player + heading.orthogonal() * FLANK_DISTANCE * side + heading * 0.5
-				var route := route_to(game, from, approach)
-				if route.is_empty() or (not direct.is_empty() and route.size() > direct.size() + 5):
-					continue
-				if side == flank_side:
-					return route
-				if first_valid.is_empty():
-					first_valid = route
-					first_side = side
-				# Prefer an early branch without forbidding a shared narrow street.
-				for i in mini(3, mini(direct.size(), route.size())):
-					if Vector2i(direct[i].floor()) != Vector2i(route[i].floor()):
-						flank_side = side
-						return route
-			if not first_valid.is_empty():
-				flank_side = first_side
-				return first_valid
-	return direct
+		reset_formation()
+		routes.clear()
+		targets.clear()
+		for i in ROLES.size():
+			var route := guard_route(game, i)
+			routes.append(route)
+			targets.append(route[-1] if not route.is_empty() else game.cops[i])
+	else:
+		plan_team(game, heading, elapsed)
+	cursors.assign([0, 0, 0])
+
+func reset_formation() -> void:
+	coordinated = false
+	formation_time = 0.0
+	formation_radius = INITIAL_RADIUS
+	assigned_slots.fill(-1)
+	pressing.fill(false)
+
+func guard_route(game: Node, index: int) -> PackedVector2Array:
+	var angle := float(index) * TAU / ROLES.size()
+	for offset in [0.0, PI / 3.0, -PI / 3.0]:
+		var point: Vector2 = game.SAFE + Vector2.from_angle(angle + offset) * 3.2
+		var route := route_to(game, game.cops[index], point)
+		if not route.is_empty():
+			return route
+	return PackedVector2Array()
+
+func plan_team(game: Node, heading: Vector2, elapsed: float) -> void:
+	var player: Vector2 = game.player
+	var previous_targets := targets.duplicate()
+	var direct: Array[PackedVector2Array] = []
+	var lengths: Array[float] = []
+	var participants := 0
+	var limit := LEAVE_DISTANCE if coordinated else JOIN_DISTANCE
+	for i in ROLES.size():
+		var route := route_to(game, game.cops[i], player)
+		direct.append(route)
+		var cost := route_length(game.cops[i], route)
+		lengths.append(cost)
+		if cost <= limit:
+			participants += 1
+
+	routes.assign(direct)
+	targets.clear()
+	for i in ROLES.size():
+		targets.append(direct[i][-1] if not direct[i].is_empty() else game.cops[i])
+	if participants < 2:
+		reset_formation()
+		return
+
+	var desired := player.direction_to(game.cops[Role.INTERCEPTOR]).angle() if heading == Vector2.ZERO else heading.angle()
+	if not coordinated:
+		orientation = desired
+	else:
+		formation_time += elapsed
+		if heading != Vector2.ZERO:
+			orientation = rotate_toward(orientation, desired, PI / 5.0)
+	coordinated = true
+	formation_radius = lerpf(INITIAL_RADIUS, FINAL_RADIUS, minf(formation_time / COMPRESSION_SECONDS, 1.0))
+
+	for i in ROLES.size():
+		# Arriving at an assigned post leads into contact pressure. Do not keep
+		# sending the same officer back out to a slot it has just approached.
+		if lengths[i] > 3.5:
+			pressing[i] = false
+		if lengths[i] <= PRESS_DISTANCE or (assigned_slots[i] >= 0 and previous_targets.size() == 3
+			and game.cops[i].distance_to(previous_targets[i]) <= 0.6):
+			pressing[i] = true
+
+	var lead := Vector2.ZERO if heading == Vector2.ZERO else (velocity * LEAD_SECONDS).limit_length(formation_radius * 0.35)
+	var slots: Array[Vector2] = []
+	var tails: Array[PackedVector2Array] = []
+	for slot in 3:
+		var angle := orientation + float(slot) * TAU / 3.0
+		var point := Vector2.INF
+		var tail := PackedVector2Array()
+		# Try nearby angles around each 120-degree sector. Preserve spacing and
+		# require a path from the position into actual pursuit.
+		for offset in [0.0, PI / 6.0, -PI / 6.0]:
+			var candidate := player + lead + Vector2.from_angle(angle + offset) * formation_radius
+			if slots.any(func(other: Vector2) -> bool: return other.distance_to(candidate) < 0.85):
+				continue
+			tail = route_to(game, candidate, player)
+			if tail.is_empty():
+				continue
+			point = candidate
+			break
+		slots.append(point)
+		tails.append(tail)
+
+	var options: Array[Array] = []
+	var costs: Array[Array] = []
+	for i in 3:
+		var row: Array[PackedVector2Array] = []
+		var cost_row: Array[float] = []
+		for slot in 3:
+			var route := PackedVector2Array()
+			var cost := INF
+			if lengths[i] <= limit and not pressing[i] and slots[slot].is_finite():
+				var approach := route_to(game, game.cops[i], slots[slot])
+				if not approach.is_empty() and approach[-1].is_equal_approx(slots[slot]):
+					cost = route_length(game.cops[i], approach) + route_length(slots[slot], tails[slot])
+					if cost <= lengths[i] + MAX_DETOUR:
+						route = approach
+						route.append_array(tails[slot])
+					else:
+						cost = INF
+			row.append(route)
+			cost_row.append(cost)
+		options.append(row)
+		costs.append(cost_row)
+
+	var best: Array = []
+	var best_cost := INF
+	for assignment in ASSIGNMENTS:
+		var score := 0.0
+		var chosen: Array[PackedVector2Array] = []
+		for i in 3:
+			var slot: int = assignment[i]
+			var candidate: PackedVector2Array = options[i][slot]
+			chosen.append(candidate)
+			if candidate.is_empty():
+				# An unavailable sector leaves the direct path intact.
+				score += MAX_DETOUR + 0.8 if lengths[i] <= limit and not pressing[i] else 0.0
+			else:
+				score += costs[i][slot] - lengths[i]
+				if i == Role.INTERCEPTOR and slot == 0:
+					score -= 0.30
+				if i == Role.DIRECT:
+					score += 0.15 * route_length(slots[slot], tails[slot])
+				if i == Role.FLANKER and slot != 0:
+					score -= 0.15
+				if assigned_slots[i] == slot:
+					score -= 0.25
+				for j in i:
+					score += approach_overlap(candidate, chosen[j])
+		if score < best_cost:
+			best_cost = score
+			best = assignment
+	for i in 3:
+		var slot: int = best[i]
+		var route: PackedVector2Array = options[i][slot]
+		assigned_slots[i] = -1
+		if not route.is_empty():
+			routes[i] = route
+			targets[i] = slots[slot]
+			assigned_slots[i] = slot
+
+func approach_overlap(a: PackedVector2Array, b: PackedVector2Array) -> float:
+	var penalty := 0.0
+	for i in mini(3, a.size()):
+		for j in mini(3, b.size()):
+			if Vector2i(a[i].floor()) == Vector2i(b[j].floor()):
+				penalty += 0.15
+				break
+	return penalty
+
+func route_length(from: Vector2, route: PackedVector2Array) -> float:
+	if route.is_empty():
+		return INF
+	var length := 0.0
+	for point in route:
+		length += from.distance_to(point)
+		from = point
+	return length
 
 func route_to(game: Node, from: Vector2, to: Vector2) -> PackedVector2Array:
 	var route := PackedVector2Array()
-	if not to.is_finite() or game.blocked(to) or to.distance_to(game.SAFE) < game.COP_EXCLUSION_RADIUS:
+	if not to.is_finite() or not from.is_finite() or game.blocked(to) or game.blocked(from):
+		return route
+	if minf(to.distance_to(game.SAFE), from.distance_to(game.SAFE)) < game.COP_EXCLUSION_RADIUS:
 		return route
 	var start := entry_cell(game, from, true)
 	var goal := entry_cell(game, to, false)
 	if not grid.is_in_boundsv(start) or not grid.is_in_boundsv(goal):
 		return route
+	# Preserve a straight walk along a clear row/column instead of drifting to
+	# grid centers while closing down a clear corridor.
+	if (is_equal_approx(from.x, to.x) or is_equal_approx(from.y, to.y)) and clear_leg(game, from, to):
+		var lane_clear := true
+		var lane := Vector2i(from.floor())
+		var finish := Vector2i(to.floor())
+		var step := Vector2i(signi(finish.x - lane.x), signi(finish.y - lane.y))
+		while true:
+			if not grid.is_in_boundsv(lane) or grid.is_point_solid(lane):
+				lane_clear = false
+				break
+			if lane == finish:
+				break
+			lane += step
+		if lane_clear:
+			return PackedVector2Array([to])
 	var cells := grid.get_id_path(start, goal)
 	if cells.is_empty():
 		return route
@@ -173,6 +315,8 @@ func move_officer(game: Node, index: int, delta: float) -> Vector2:
 	var route := routes[index]
 	var cursor := cursors[index]
 	while cursor < route.size() and from.distance_squared_to(route[cursor]) < 0.0001:
+		if assigned_slots[index] >= 0 and route[cursor].is_equal_approx(targets[index]):
+			pressing[index] = true
 		cursor += 1
 	cursors[index] = cursor
 	if cursor == route.size():
