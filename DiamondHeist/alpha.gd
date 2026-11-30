@@ -73,6 +73,9 @@ func lose_game(reason: String) -> void:
 	queue_redraw()
 
 func catch_player(cause: String = "The police caught you.") -> void:
+	apply_damage(cause)
+
+func apply_damage(cause: String) -> void:
 	if state != "playing" or not extraction_active or immunity > 0.0 or in_safe_zone(player):
 		return
 	lives -= 1
@@ -80,9 +83,9 @@ func catch_player(cause: String = "The police caught you.") -> void:
 	if lives <= 0:
 		lose_game(cause + " No lives remaining.")
 	else:
-		player = SAFE if checkpoint else initial_spawn
+		player = SAFE if checkpoint else ALPHA_BANK
 		immunity = 3.0
-		message = "One life lost. Diamond retained. Respawn protection: 3 seconds."
+		message = cause + " Respawned at %s. Diamond retained. Protected for 3 seconds." % ("SANCTUARY" if checkpoint else "BANK")
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:

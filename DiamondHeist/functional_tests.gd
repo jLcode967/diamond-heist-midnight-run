@@ -190,14 +190,13 @@ func test_checkpoint_and_damage(game) -> void:
 	for i in 3:
 		game.reset_game()
 		acquire(game)
-		var original_spawn: Vector2 = game.initial_spawn
 		game.remaining = 100.0
 		game.player = Vector2(6, 10)
 		game.cops[i] = game.player
 		game.update_cops(0.0)
-		check(game.lives == 2 and game.player == original_spawn and game.immunity == 3.0
+		check(game.lives == 2 and game.player == game.ALPHA_BANK and not game.blocked(game.player) and game.immunity == 3.0
 			and game.diamond and game.extraction_active and game.remaining == 100.0,
-			"FD-02/03: officer %d contact costs one life, retains diamond/time, respawns at this run's start" % (i + 1))
+			"FD-02/03: officer %d contact costs one life, retains diamond/time, respawns at bank before checkpoint" % (i + 1))
 		game.catch_player()
 		check(game.lives == 2, "FD-03: repeat contact during protection cannot remove another life")
 	# Check sanctuary is navigable from every randomized spawn using the same
@@ -249,7 +248,7 @@ func test_checkpoint_and_damage(game) -> void:
 	game.reset_game()
 	check(game.SPAWNS.has(game.player) and game.initial_spawn == game.player and game.lives == 3
 		and not game.checkpoint and game.immunity == 0.0 and not game.diamond,
-		"FD-03/04: restart clears checkpoint, damage, immunity and initial respawn position")
+		"FD-03/04: restart clears checkpoint, damage and immunity and selects a new-session spawn")
 	game.player = game.SAFE
 	game._process(0.01)
 	check(game.checkpoint and not game.diamond and game.remaining == 150.0,
