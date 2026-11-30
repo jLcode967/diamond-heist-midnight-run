@@ -304,3 +304,21 @@ route verified under live police and hazards. All 132 Alpha, 127 Functional,
 93 Beta and 226 prototype checks passed after correction. See the Beta report
 for full measurements, diagnostics, and the pending human balance check.
 Pause remains deferred.
+
+## Beta continuous alarm and approval check · November 30, 2026
+
+The user accepted the manually evaluated `9a7dfe6` pursuit for the Beta
+demonstration and requested that its architecture, tuning and speeds be
+preserved. They authorized continuous extraction audio and conditioned pause
+on confirmed sponsor approval. Both approval fields were blank in the local
+Change Request, so the pause package stayed deferred.
+
+Adapted the existing pursuit generator into a phase-continuous loop using
+one voice. Acquisition starts it and the same playback survives sanctuary,
+nonfatal recovery and mute preference changes. Results and restart stop the
+alarm. Music remains independent. An initial Functional assertion expected
+all cues to be one-shot. The retest checks the pursuit loop and retains the
+one-shot assertion for the other six effects. All 132 Alpha, 127 Functional,
+107 Beta and 226 prototype checks passed. The report records diagnostics and
+the listening checklist. User acceptance covers pursuit for the milestone.
+Sponsor acceptance and alarm mix balance remain unverified.

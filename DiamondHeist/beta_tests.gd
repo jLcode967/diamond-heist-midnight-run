@@ -29,6 +29,7 @@ func run() -> void:
 	test_gate_bypass(game)
 	test_live_escape(game)
 	test_audio(game)
+	await test_alarm(game)
 	game.functional_audio.reset_session()
 	for voice in game.functional_audio.music_voices:
 		voice.stop()
@@ -116,7 +117,7 @@ func test_gate_bypass(game: Node) -> void:
 func test_audio(game: Node) -> void:
 	game.reset_game()
 	var audio: Node = game.functional_audio
-	check(audio.effects.size() == 7 and audio.cue_voices.size() == 4 and audio.get_child_count() == 8,
+	check(audio.effects.size() == 7 and audio.cue_voices.size() == 3 and audio.get_child_count() == 8,
 		"Seven effects use six bounded effect voices and two music voices")
 	check(not audio.master_muted and not audio.music_enabled and audio.effects_enabled,
 		"Default preferences are master on, music off, effects on")
@@ -153,11 +154,10 @@ func test_audio(game: Node) -> void:
 	send_key(KEY_V)
 	check(not audio.music_audible() and audio.effects_audible(), "Music off and SFX on operate independently")
 	acquire(game)
-	check(audio.cue_voices.diamond.playing and audio.cue_voices.pursuit.playing, "Acquisition starts diamond and pursuit cues once")
+	check(audio.cue_voices.diamond.playing and audio.alarm_voice.playing, "Acquisition starts diamond cue and extraction alarm")
 	audio.cue_voices.diamond.stop()
-	audio.cue_voices.pursuit.stop()
 	game.interact()
-	check(not audio.cue_voices.diamond.playing and not audio.cue_voices.pursuit.playing, "Repeated interaction does not replay acquisition cues")
+	check(not audio.cue_voices.diamond.playing, "Repeated interaction does not replay the diamond cue")
 	game.player = game.SAFE
 	game._process(0.05)
 	check(audio.cue_voices.checkpoint.playing, "First sanctuary activation plays the checkpoint cue")
@@ -180,7 +180,64 @@ func test_audio(game: Node) -> void:
 	var stopped := true
 	for voice in audio.cue_voices.values():
 		stopped = stopped and not voice.playing
-	check(stopped and audio.get_child_count() == 8, "Restarts stop cues without accumulating voices")
+	check(stopped and not audio.alarm_voice.playing and audio.get_child_count() == 8,
+		"Restarts stop cues and alarm without accumulating voices")
+
+func test_alarm(game: Node) -> void:
+	game.reset_game()
+	var audio: Node = game.functional_audio
+	var alarm: AudioStreamPlayer = audio.alarm_voice
+	var sample: AudioStreamWAV = alarm.stream
+	check(not audio.alarm_active and not alarm.playing, "Alarm is silent before acquisition")
+	check(sample.loop_mode == AudioStreamWAV.LOOP_FORWARD and sample.loop_begin == 0
+		and sample.loop_end == sample.mix_rate and not audio.cue_voices.has("pursuit"),
+		"Existing pursuit effect uses one dedicated voice with a complete forward loop")
+	acquire(game)
+	var playback := alarm.get_stream_playback()
+	await create_timer(1.25).timeout
+	check(alarm.playing and not alarm.stream_paused and alarm.get_stream_playback() == playback,
+		"Same alarm playback survives beyond one complete loop")
+	game.interact()
+	game.player = game.SAFE
+	game._process(0.05)
+	game.player = Vector2(6, 10)
+	game.catch_player()
+	check(game.player == game.SAFE and game.lives == 2 and alarm.playing
+		and alarm.get_stream_playback() == playback, "Repeated E, sanctuary and nonfatal recovery keep the same alarm playback")
+	send_key(KEY_N)
+	check(audio.music_audible() and not alarm.stream_paused and alarm.get_stream_playback() == playback,
+		"N enables music independently of alarm playback")
+	send_key(KEY_V)
+	check(alarm.stream_paused and audio.music_audible(), "V silences alarm while music continues")
+	send_key(KEY_M)
+	send_key(KEY_V)
+	check(alarm.stream_paused and not audio.music_audible(), "V cannot override master mute")
+	send_key(KEY_M)
+	check(not alarm.stream_paused and alarm.get_stream_playback() == playback,
+		"Unmuting during extraction restores the same suspended playback")
+	send_key(KEY_N)
+	game.player = game.HOME
+	game.interact()
+	check(game.state == "won" and not alarm.playing and not audio.alarm_active, "Victory stops alarm immediately")
+	acquire(game)
+	game._process(150.0)
+	check(game.state == "lost" and not alarm.playing and not audio.alarm_active, "Timeout stops alarm immediately")
+	acquire(game)
+	game.lives = 1
+	game.catch_player()
+	check(game.state == "lost" and not alarm.playing and not audio.alarm_active, "Final-life defeat stops alarm immediately")
+	game.reset_game()
+	send_key(KEY_V)
+	acquire(game)
+	check(audio.alarm_active and not alarm.playing, "Acquisition while SFX are off arms the alarm silently")
+	send_key(KEY_V)
+	check(alarm.playing and not alarm.stream_paused, "Enabling SFX starts the pending alarm")
+	send_key(KEY_V)
+	send_key(KEY_R)
+	send_key(KEY_V)
+	check(not alarm.playing and not alarm.stream_paused and not audio.alarm_active
+		and audio.alarm_voice == alarm and audio.get_child_count() == 8,
+		"Restart while muted clears the alarm and reuses the same voice")
 
 func send_key(code: Key) -> void:
 	var event := InputEventKey.new()

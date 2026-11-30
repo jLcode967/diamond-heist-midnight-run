@@ -132,3 +132,15 @@ interior. [Beta report](DiamondHeist/BETA_REPORT.md)
 
 Human review of repeated perimeter sprints and chase balance remains pending.
 Pause is still deferred pending approval.
+
+## Beta alarm and pursuit acceptance · November 30, 2026
+
+The user manually evaluated pursuit at `9a7dfe6` and accepted its behavior
+for the Beta demonstration. That decision records user review of pursuit.
+Formal sponsor acceptance is still pending.
+
+The pursuit effect now loops throughout extraction, with a single voice
+and independent M/N/V behavior. All 132 Alpha, 127 Functional, 107 Beta
+and 226 prototype checks passed. Manual listening remains open. Both sponsor
+approval fields in the Pause Change Request were blank, so BETA-07 remains
+deferred. [Beta report](DiamondHeist/BETA_REPORT.md)

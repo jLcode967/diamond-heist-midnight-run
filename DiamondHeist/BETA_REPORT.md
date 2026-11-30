@@ -26,10 +26,10 @@ sponsor sign-off, acceptance result, or development hours were inferred.
 
 | Requirement | Result | Implementation and evidence |
 | --- | --- | --- |
-| BETA-01 | Implemented and refined | Direct pressure with two independent, time-bounded approaches when viable. Measured over full perimeter circuits and repeated building loops against `2b614a8`. Human balance check pending. |
+| BETA-01 | Accepted by user for Beta demonstration | The user manually evaluated the pursuit at `9a7dfe6` and considers it acceptable for Beta. Pursuit architecture, tuning and speeds are preserved. Sponsor acceptance is a separate milestone decision. |
 | BETA-02 | Implemented | Police and lasers share damage handling. Before activation, recovery is at the northern bank. After activation, recovery is at sanctuary. Nonfatal hits retain the objective and time and give three seconds of protection. Final-life loss does not respawn. |
 | BETA-03 | Implemented | Retained the four fixed prototype segments as two barriers, for placement only. Extraction uses two equal 2.5-second phases and offsets of 0, 1.25, 2.5 and 3.75 seconds. Dashed is safe, solid red damages. Swept contact follows the collision-limited X/Y movement, and police ignore the barriers. Timeout wins priority on the expiry frame. A perimeter bypass was exercised in both complementary phase configurations. |
-| BETA-04 | Implemented | Retained original movement, victory, and defeat PCM. Adapted diamond, pursuit, checkpoint, and damage PCM from the historical generator. Pursuit sounds once on extraction activation; rejected hits and repeated interaction do not replay event cues. |
+| BETA-04 | Implemented with continuous alarm | Seven effects include a looping pursuit alarm throughout extraction. Rejected hits and repeated interaction do not replay event cues. See the alarm verification below. |
 | BETA-05 | Implemented | Existing 16-second WAV stems loop and fade by chase, sanctuary, and outcome state. Beta uses its bounded audio component and existing WAV assets. The prototype soundtrack and composition script were inspected and retained for reference. |
 | BETA-06 | Implemented | M/N/V and HUD show master mute and individual preferences. Master unmute restores preferences, and restart preserves them in memory. No newer default was found in the reviewed scope, so existing documented music-off and effects-on defaults were retained. |
 | BETA-07 | Deferred | Sponsor approval for the Pause Change Request was not verified. P/Esc remain inactive. |
@@ -448,6 +448,45 @@ godot --headless --path DiamondHeist --script res://tests.gd
 For the historical comparison, copy the probe into a scratch archive of
 `2b614a8` and run the first command against that project.
 
+## Continuous extraction alarm · November 30, 2026
+
+The existing pursuit effect now uses a phase-continuous, one-second PCM loop
+on one dedicated voice. It starts at pickup and continues through sanctuary
+and respawns. Victory, both defeat paths and restart stop it. M and V suspend
+an already-running loop and restore it at the same position when effects are
+audible again. If acquisition occurs while effects are off, the alarm starts
+when effects are restored during extraction. N controls the music independently.
+The alarm starts at a fixed mix level of −24 dB, below the −12 dB one-shots.
+There are still seven effect categories and eight total audio voices.
+
+The Pause Change Request was rechecked. Both sponsor approval fields were
+blank. BETA-07, its screenshot and pause-state checks, and any new Esc
+transitions remain deferred. The current Title and result controls still apply.
+
+| Regression suite | Passed | Failures | Exit |
+| --- | ---: | ---: | ---: |
+| [Alpha](verification/beta/continuous-alarm/alpha.log) | 132 | 0 | 0 |
+| [Functional](verification/beta/continuous-alarm/functional.log) | 127 | 0 | 0 |
+| [Beta](verification/beta/continuous-alarm/beta.log) | 107 | 0 | 0 |
+| [Retained prototype](verification/beta/continuous-alarm/prototype.log) | 226 | 0 | 0 |
+
+The Beta suite waited longer than one loop and checked that the same
+playback object was still active. It also checked sanctuary and damage,
+M/N/V combinations, outcome and restart cleanup, and the bounded voice
+count. The first Functional run failed the historical expectation that
+every effect was one-shot. The assertion now expects the pursuit loop alone,
+and the complete retest passed. The Windows certificate-store diagnostic
+and intermittent ObjectDB shutdown warnings remain in the logs.
+
+To verify sound on the demonstration PC, start with music off and effects on.
+Listen before pickup, then wait through several sweeps after pickup. Listen
+for clicks, gaps, or a second siren. Enter sanctuary, take one nonfatal hit
+after leaving, and check that the alarm continues across respawn. Try M and V
+in both orders, including pickup with effects off. Toggle N during extraction
+and check that music, footsteps and event cues remain distinct at a normal
+listening level. Verify silence after victory, timeout, the last life and R
+restart. Audible mix balance remains a manual check.
+
 ## Manual demonstration checklist
 
 - Start several runs with keyboard and mouse. Check walking, sprinting,
@@ -486,6 +525,6 @@ For the historical comparison, copy the probe into a scratch archive of
   commits, logs, and screenshots with automated and manual results distinguished.
 
 The authorized core build is suitable for a scripted technical walkthrough.
-BETA-01 through BETA-06 have automated verification. Pause remains deferred
-pending approval. Human playtesting, listening, and sponsor acceptance
-remain unverified.
+BETA-01 through BETA-06 have automated verification. The user manually accepted
+the current pursuit for the Beta demonstration. Manual alarm listening and
+formal sponsor acceptance remain unverified. Pause awaits approval.

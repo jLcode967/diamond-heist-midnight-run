@@ -264,9 +264,10 @@ func test_audio(game) -> void:
 		and audio.get_child_count() == 8, "Beta audio: original cue types survive in the fixed eight-voice pool")
 	for name in audio.effects:
 		var stream: AudioStreamWAV = audio.effects[name]
+		var expected_loop := AudioStreamWAV.LOOP_FORWARD if name == "pursuit" else AudioStreamWAV.LOOP_DISABLED
 		check(stream.data.size() > 100 and stream.mix_rate == 22050
-			and stream.loop_mode == AudioStreamWAV.LOOP_DISABLED,
-			"FD audio %s: valid non-looping generated PCM" % name)
+			and stream.loop_mode == expected_loop,
+			"Audio %s uses valid generated PCM and the expected loop mode" % name)
 	game.reset_game()
 	game.player = Vector2(6, 10)
 	game._process(0.05)

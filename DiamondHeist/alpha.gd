@@ -63,7 +63,7 @@ func interact() -> void:
 		diamond = true
 		extraction_active = true
 		functional_audio.play_cue("diamond")
-		functional_audio.play_cue("pursuit")
+		functional_audio.set_alarm_active(true)
 		message = "Diamond acquired! Reach the southern HIDEOUT and press E to deliver."
 	elif diamond and player.distance_to(HOME) < INTERACTION_RANGE:
 		extraction_active = false

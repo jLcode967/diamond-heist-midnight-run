@@ -4,7 +4,9 @@ extends Node
 var effects: Dictionary = {}
 var movement := AudioStreamPlayer.new()
 var outcome := AudioStreamPlayer.new()
-const EVENT_CUES := ["diamond", "pursuit", "checkpoint", "damage"]
+var alarm_voice := AudioStreamPlayer.new()
+var alarm_active := false
+const EVENT_CUES := ["diamond", "checkpoint", "damage"]
 const MUSIC_FILES := ["res://audio/midnight_theme.wav", "res://audio/pursuit_layer.wav"]
 var cue_voices: Dictionary = {}
 var music_voices: Array[AudioStreamPlayer] = []
@@ -23,6 +25,11 @@ func _ready() -> void:
 	for key in ["step", "win", "defeat"]:
 		effects[key] = synthesize(key)
 	movement.stream = effects.step
+	effects["pursuit"] = synthesize("pursuit")
+	alarm_voice.name = "PursuitAlarm"
+	alarm_voice.stream = effects.pursuit
+	alarm_voice.volume_db = -24.0
+	add_child(alarm_voice)
 	for cue in EVENT_CUES:
 		var voice := AudioStreamPlayer.new()
 		voice.name = cue.capitalize() + "Audio"
@@ -53,13 +60,20 @@ func synthesize(key: String) -> AudioStreamWAV:
 	# Preserve the FD step, win and defeat samples. Adapt four prototype cues.
 	var duration: float = {
 		"step": 0.07, "win": 1.2, "defeat": 0.75, "diamond": 0.48,
-		"pursuit": 0.8, "checkpoint": 0.5, "damage": 0.35
+		"pursuit": 1.0, "checkpoint": 0.5, "damage": 0.35
 	}[key]
 	var data := PackedByteArray()
 	var rate := 22050
 	data.resize(int(duration * rate) * 2)
 	for n in int(duration * rate):
 		var t := float(n) / rate
+		if key == "pursuit":
+			# Integrate the existing siren's frequency sweep. One second contains
+			# two sweeps and 630 carrier cycles, so the phase joins at the seam.
+			var sweep := TAU * 2.0
+			var phase := TAU * (630.0 * t + 200.0 * (1.0 - cos(sweep * t)) / sweep)
+			data.encode_s16(n * 2, int(sin(phase) * 0.35 * 32767.0))
+			continue
 		var frequency := 100.0 - 45.0 * t / duration
 		if key == "win":
 			frequency = [523.0, 659.0, 784.0, 1047.0][mini(3, int(t * 4))]
@@ -67,8 +81,6 @@ func synthesize(key: String) -> AudioStreamWAV:
 			frequency = [392.0, 311.0, 196.0][mini(2, int(t * 4))]
 		elif key == "diamond":
 			frequency = [659.0, 831.0, 988.0][mini(2, int(t * 7))]
-		elif key == "pursuit":
-			frequency = 630.0 + 200.0 * sin(t * TAU * 2.0)
 		elif key == "checkpoint":
 			frequency = 523.0 if t < 0.25 else 784.0
 		elif key == "damage":
@@ -79,10 +91,15 @@ func synthesize(key: String) -> AudioStreamWAV:
 	stream.format = AudioStreamWAV.FORMAT_16_BITS
 	stream.mix_rate = rate
 	stream.data = data
+	if key == "pursuit":
+		stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
+		stream.loop_begin = 0
+		stream.loop_end = data.size() / 2
 	return stream
 
 func reset_session() -> void:
-	stop_effects()
+	set_alarm_active(false)
+	stop_one_shots()
 	result_played = false
 
 func update_movement(moving: bool, sprinting: bool, delta: float) -> void:
@@ -104,6 +121,7 @@ func play_result(won: bool) -> void:
 	if result_played:
 		return
 	result_played = true
+	set_alarm_active(false)
 	stop_movement()
 	for cue in EVENT_CUES:
 		if cue != "damage":
@@ -116,13 +134,28 @@ func play_cue(key: String) -> void:
 	if effects_audible():
 		cue_voices[key].play()
 
+func set_alarm_active(active: bool) -> void:
+	alarm_active = active
+	sync_alarm()
+
+func sync_alarm() -> void:
+	if not alarm_active:
+		alarm_voice.stop()
+		alarm_voice.stream_paused = false
+	elif effects_audible():
+		alarm_voice.stream_paused = false
+		if not alarm_voice.playing:
+			alarm_voice.play()
+	elif alarm_voice.playing:
+		alarm_voice.stream_paused = true
+
 func effects_audible() -> bool:
 	return effects_enabled and not master_muted
 
 func music_audible() -> bool:
 	return music_enabled and not master_muted
 
-func stop_effects() -> void:
+func stop_one_shots() -> void:
 	stop_movement()
 	outcome.stop()
 	for voice in cue_voices.values():
@@ -130,7 +163,8 @@ func stop_effects() -> void:
 
 func apply_preferences() -> void:
 	if not effects_audible():
-		stop_effects()
+		stop_one_shots()
+	sync_alarm()
 	for voice in music_voices:
 		if music_audible() and voice.stream != null and not voice.playing:
 			voice.play()

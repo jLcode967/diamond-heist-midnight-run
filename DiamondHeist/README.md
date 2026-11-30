@@ -51,9 +51,11 @@ in each phase. Gates have independent offsets, and police can pass through.
 
 Music starts off and effects start on. The HUD shows master mute and the
 individual music and effects preferences, which survive restarts. Seven
-effects cover movement, acquisition, pursuit activation, checkpoint,
-damage, victory, and defeat. The included theme and pursuit tracks loop
-together when enabled.
+effects cover movement, acquisition, the continuous pursuit alarm, checkpoint,
+damage, victory, and defeat. The alarm starts at pickup, continues through
+sanctuary and respawns, and stops at a result or restart. M and V silence the
+alarm and restore it during extraction when effects are audible again. N
+controls the included synchronized music stems independently.
 
 During extraction, the officer with the best route time applies direct
 pressure. Another may cut across to a junction it can reach before the
