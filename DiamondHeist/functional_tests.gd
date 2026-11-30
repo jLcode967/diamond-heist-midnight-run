@@ -178,7 +178,7 @@ func test_police(game) -> void:
 	acquire(game)
 	game.player = Vector2(18, 2)
 	for y in 22:
-		game.nav.set_point_solid(Vector2i(19, y), true)
+		game.pursuit.grid.set_point_solid(Vector2i(19, y), true)
 	var stranded: Vector2 = game.cops[0]
 	game.update_cops(0.05)
 	check(game.cops[0] == stranded, "FD-02: disconnected path does not cause direct obstacle crossing")

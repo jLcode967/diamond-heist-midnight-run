@@ -21,6 +21,7 @@ func run() -> void:
 	var game: Node = load("res://main.tscn").instantiate()
 	root.add_child(game)
 	game.set_process(false)
+	test_pursuit(game)
 	test_lasers(game)
 	test_gate_bypass(game)
 	test_audio(game)
@@ -182,3 +183,132 @@ func send_key(code: Key) -> void:
 	event.keycode = code
 	event.pressed = true
 	root.push_input(event, true)
+
+
+func test_pursuit(game: Node) -> void:
+	var chase = game.pursuit
+	var role = chase.Role
+	check(chase.ROLES == [role.DIRECT, role.INTERCEPTOR, role.FLANKER]
+		and chase.grid is AStarGrid2D, "Three fixed pursuit roles use AStarGrid2D")
+	game.reset_game()
+	var start: Array = game.cops.duplicate()
+	game.update_cops(0.35)
+	check(chase.routes.is_empty() and game.cops == start, "No routes or movement before theft")
+	acquire(game)
+	game.immunity = 100.0
+	game.player = Vector2(5.5, 10)
+	game.cops.assign([Vector2(2, 10), Vector2(3, 10), Vector2(4, 10)])
+	physical_key(KEY_D, true)
+	physical_key(KEY_S, true)
+	var before: Vector2 = game.player
+	game._process(0.05)
+	var actual: Vector2 = (game.player - before) / 0.05
+	check(chase.velocity.is_equal_approx(actual) and chase.velocity.x > 2.7,
+		"Lead velocity uses actual player displacement")
+	check(chase.targets[role.DIRECT] == game.player, "Direct plan targets the current player position")
+	check(chase.targets[role.INTERCEPTOR].is_equal_approx(game.player + actual * 1.1),
+		"Interceptor targets a reachable 1.1-second lead")
+	check(absf(chase.targets[role.FLANKER].y - game.player.y) >= 2.49,
+		"Flanker targets a clear lateral approach")
+	var clear := true
+	var spread := false
+	for tick in 60:
+		game._process(1.0 / 60.0)
+		clear = clear and officers_clear(game)
+		spread = spread or absf(game.cops[2].y - game.cops[0].y) > 0.55
+	check(clear and spread, "Officers diverge safely from a shared approach")
+	physical_key(KEY_D, false)
+	physical_key(KEY_S, false)
+	physical_key(KEY_A, true)
+	physical_key(KEY_W, true)
+	for tick in 10:
+		game._process(1.0 / 60.0)
+	check(chase.velocity.x < -2.7 and chase.planned_heading.x < -0.9,
+		"Reversal refreshes plans before the normal interval")
+	physical_key(KEY_A, false)
+	physical_key(KEY_W, false)
+
+	acquire(game)
+	game.immunity = 100.0
+	game.player = Vector2(20.5, 6)
+	chase.record_displacement(Vector2(0.14, 0), 0.05)
+	game.update_cops(0.0)
+	check(chase.targets[role.INTERCEPTOR] == game.player,
+		"Out-of-bounds prediction falls back to the reachable player")
+	acquire(game)
+	game.immunity = 100.0
+	game.player = Vector2(6, 4)
+	chase.record_displacement(Vector2(-0.09, 0), 0.05)
+	game.update_cops(0.0)
+	check(chase.targets[role.INTERCEPTOR] == game.player,
+		"A prediction inside a building falls back to direct pursuit")
+	game.player = Vector2(21.6, 10)
+	physical_key(KEY_D, true)
+	physical_key(KEY_S, true)
+	game._process(0.05)
+	physical_key(KEY_D, false)
+	physical_key(KEY_S, false)
+	check(chase.velocity == Vector2.ZERO, "Movement input blocked at the boundary produces no lead velocity")
+
+	game.player = Vector2(6, 10)
+	chase.clear()
+	chase.record_displacement(Vector2(0.14, 0), 0.05)
+	for x in 22:
+		chase.grid.set_point_solid(Vector2i(x, 8), true)
+		chase.grid.set_point_solid(Vector2i(x, 11), true)
+	game.cops.assign([Vector2(2, 10), Vector2(3, 10), Vector2(4, 10)])
+	game.update_cops(0.05)
+	check(chase.targets[role.FLANKER] == game.player and game.cops[2].x > 4.0,
+		"Disconnected flank falls back and moves in a shared narrow corridor")
+	game.build_city()
+
+	acquire(game)
+	game.immunity = 100.0
+	game.player = Vector2(6, 10)
+	game.update_cops(0.01)
+	game.player = game.SAFE
+	game.update_cops(0.01)
+	check(chase.planned_guarding and chase.targets.all(func(point: Vector2) -> bool:
+		return point.distance_to(game.SAFE) >= game.COP_EXCLUSION_RADIUS and not game.blocked(point)),
+		"Sanctuary entry immediately selects clear exterior guard targets")
+	var guards_clear := true
+	for tick in 360:
+		game.update_cops(0.05)
+		guards_clear = guards_clear and officers_clear(game)
+	check(guards_clear, "Guard routes stay outside buildings and sanctuary")
+	game.player = Vector2(6, 10)
+	game.update_cops(0.01)
+	check(not chase.planned_guarding, "Leaving sanctuary immediately resumes pursuit")
+
+	for checkpoint_active in [false, true]:
+		acquire(game)
+		game.player = Vector2(6, 10)
+		game.checkpoint = checkpoint_active
+		chase.record_displacement(Vector2(0.14, 0), 0.05)
+		game.update_cops(0.01)
+		var time_left: float = game.remaining
+		game.catch_player()
+		var recovery: Vector2 = game.SAFE if checkpoint_active else game.ALPHA_BANK
+		check(game.player == recovery and game.lives == 2 and game.diamond
+			and game.remaining == time_left and game.immunity == 3.0
+			and chase.velocity == Vector2.ZERO and chase.routes.is_empty(),
+			"Respawn clears old lead and routes while retaining extraction (checkpoint=%s)" % checkpoint_active)
+		game.update_cops(0.01)
+		check(chase.planned_guarding == checkpoint_active and chase.planned_heading == Vector2.ZERO
+			and chase.routes.size() == 3, "First plan after respawn uses recovery position without stale lead")
+	game.reset_game()
+	check(chase.velocity == Vector2.ZERO and chase.routes.is_empty() and game.cops == game.COP_STARTS,
+		"Next session resets routes and officer spawns")
+
+func officers_clear(game: Node) -> bool:
+	for cop in game.cops:
+		if game.blocked(cop) or cop.distance_to(game.SAFE) < game.COP_EXCLUSION_RADIUS:
+			return false
+	return true
+
+func physical_key(code: Key, down: bool) -> void:
+	var event := InputEventKey.new()
+	event.physical_keycode = code
+	event.pressed = down
+	Input.parse_input_event(event)
+	Input.flush_buffered_events()

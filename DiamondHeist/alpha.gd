@@ -18,6 +18,7 @@ const SCREEN_PANEL := Color("101b30")
 var extraction_active := false
 var initial_spawn := Vector2.ZERO
 var functional_audio: Node
+var pursuit := preload("res://pursuit.gd").new()
 
 func _ready() -> void:
 	build_city()
@@ -27,12 +28,14 @@ func _ready() -> void:
 func build_city() -> void:
 	# Reuse identical footprints plus guarded AStarGrid2D navigation/zone costs.
 	super.build_city()
+	pursuit.build(self)
 
 func reset_game() -> void:
 	player = SPAWNS.pick_random()
 	initial_spawn = player
 	assert(valid_cop_spawns(), "Three officers require clear street spawns.")
 	cops.assign(COP_STARTS)
+	pursuit.clear()
 	checkpoint = false
 	immunity = 0.0
 	alarm_time = 0.0
@@ -91,6 +94,7 @@ func apply_damage(cause: String) -> void:
 		lose_game(cause + " No lives remaining.")
 	else:
 		player = SAFE if checkpoint else ALPHA_BANK
+		pursuit.clear()
 		immunity = 3.0
 		message = cause + " Respawned at %s. Diamond retained. Protected for 3 seconds." % ("SANCTUARY" if checkpoint else "BANK")
 
@@ -138,6 +142,7 @@ func _process(delta: float) -> void:
 	var speed := 3.7 if Input.is_physical_key_pressed(KEY_SHIFT) else 2.8
 	var old_pos := player
 	player = move_actor(player, direction * speed * minf(delta, 0.05))
+	pursuit.record_displacement(player - old_pos, delta)
 	functional_audio.update_movement(player.distance_to(old_pos) > 0.001, speed > 2.8, delta)
 	if in_safe_zone(player) and not checkpoint:
 		checkpoint = true
@@ -155,29 +160,16 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 func update_cops(delta: float) -> void:
-	# Chase only. Never call super.update_cops(): it activates guns and sirens.
 	if state != "playing" or not extraction_active:
 		return
+	pursuit.update_routes(self, delta)
 	for i in cops.size():
-		var cop := cops[i]
-		var target := player
-		if in_safe_zone(player):
-			target = SAFE + Vector2.from_angle(float(i) * TAU / cops.size()) * 3.0
-		var path := cop_path(cop, target)
-		if path.is_empty():
-			continue
-		var waypoint := target
-		if path.size() > 1:
-			waypoint = Vector2(path[1]) + Vector2(0.5, 0.5)
-		# Preserve prototype base speeds. Its timed difficulty escalation is deferred.
-		var speed := COP_SPEED + float(i) * 0.12
-		var next := move_actor(cop, cop.direction_to(waypoint) * minf(speed * delta, cop.distance_to(waypoint)))
-		if next.distance_to(SAFE) < COP_EXCLUSION_RADIUS:
-			next = SAFE + SAFE.direction_to(next) * COP_EXCLUSION_RADIUS
-		cops[i] = next
-		if next.distance_to(player) < 0.65:
+		cops[i] = pursuit.move_officer(self, i, delta)
+		if not blocked(player) and cops[i].distance_to(player) < 0.65:
+			var before := lives
 			catch_player()
-			if state != "playing":
+			if lives != before:
+				# A successful hit invalidates every route to the old position.
 				break
 
 func laser_phase(index: int) -> float:
