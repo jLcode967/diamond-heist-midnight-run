@@ -1,12 +1,85 @@
 @echo off
-setlocal
-set "godot_engine=%DIAMOND_HEIST_GODOT%"
-if not defined godot_engine set "godot_engine=%~dp0..\..\..\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-stable_win64.exe"
-if exist "%godot_engine%" (
-    start "" "%godot_engine%" --path "%~dp0." %*
-    exit /b
+setlocal EnableExtensions DisableDelayedExpansion
+for %%D in ("%~dp0.") do set "project_dir=%%~fD"
+set "godot_engine="
+
+rem An explicit path wins. Accept optional surrounding quotes.
+if defined DIAMOND_HEIST_GODOT (
+    set "candidate=%DIAMOND_HEIST_GODOT:"=%"
+    call :try_executable
+    if defined godot_engine goto launch
+    echo DIAMOND_HEIST_GODOT does not point to an existing .exe. Searching other locations.
 )
-echo Godot executable not found. Set DIAMOND_HEIST_GODOT to its full path,
-echo or import project.godot in the Godot editor and press F5.
-pause
+
+rem Search relative to this file, including versioned Godot folders nearby.
+for %%D in ("%~dp0." "%~dp0.." "%~dp0..\.." "%~dp0..\..\.." "%~dp0..\tools") do (
+    set "search_dir=%%~fD"
+    call :try_godot_root
+    if defined godot_engine goto launch
+)
+
+rem Look in PATH only. Do not search the caller's current directory.
+for %%N in (godot4.exe godot.exe) do (
+    set "candidate=%%~$PATH:N"
+    call :try_executable
+    if defined godot_engine goto launch
+)
+
+if defined ProgramFiles (
+    set "search_dir=%ProgramFiles%\Godot"
+    call :try_godot_root
+    if defined godot_engine goto launch
+)
+if not "%ProgramFiles(x86)%"=="" (
+    set "search_dir=%ProgramFiles(x86)%\Godot"
+    call :try_godot_root
+    if defined godot_engine goto launch
+)
+if defined LOCALAPPDATA (
+    for %%D in ("%LOCALAPPDATA%\Programs\Godot" "%LOCALAPPDATA%\Godot" "%LOCALAPPDATA%\Microsoft\WinGet\Links") do (
+        set "search_dir=%%~fD"
+        call :try_godot_root
+        if defined godot_engine goto launch
+    )
+)
+
+echo Godot 4 executable not found.
+echo Use an existing compatible Godot 4 installation in one of these ways:
+echo   - Set DIAMOND_HEIST_GODOT to the full path of the Godot .exe.
+echo   - Place the extracted Godot folder beside Play.cmd or in the repository root.
+echo   - Make godot4.exe or godot.exe available on PATH.
+echo Or open Godot, import "%project_dir%\project.godot", and press F5.
+if "%~1"=="" pause
 exit /b 1
+
+:launch
+start "" /D "%project_dir%" "%godot_engine%" --path "%project_dir%" %*
+exit /b %errorlevel%
+
+:try_godot_root
+set "engine_dir=%search_dir%"
+call :try_engine_directory
+if defined godot_engine exit /b
+for /d %%D in ("%search_dir%\Godot*") do (
+    set "engine_dir=%%~fD"
+    call :try_engine_directory
+    if defined godot_engine exit /b
+)
+exit /b
+
+:try_engine_directory
+for %%F in ("%engine_dir%\godot4.exe" "%engine_dir%\godot.exe" "%engine_dir%\Godot_v4*.exe") do (
+    set "candidate=%%~fF"
+    call :try_executable
+    if defined godot_engine exit /b
+)
+exit /b
+
+:try_executable
+if not defined candidate exit /b
+rem Require a drive-absolute or UNC path, including for the override.
+if not "%candidate:~1,2%"==":\" if not "%candidate:~0,2%"=="\\" exit /b
+for %%F in ("%candidate%") do (
+    if /i "%%~xF"==".exe" if exist "%%~fF" if not exist "%%~fF\" set "godot_engine=%%~fF"
+)
+exit /b
