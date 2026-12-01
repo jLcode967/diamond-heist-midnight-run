@@ -152,3 +152,11 @@ startup and all 592 candidate assertions passed. The provisional pause commit
 `0d1f177` remains on local `beta-development`, pending sponsor approval.
 Manual target-PC and audio checks remain open, as does the official Beta tag.
 [Beta report and logs](DiamondHeist/BETA_REPORT.md)
+
+## Issue 08 Windows launcher portability · November 30, 2026
+
+The launcher now discovers existing Godot installations through the override,
+nearby folders, PATH and common Windows locations. Verified the repository and
+clean archive from an unrelated directory, including paths with parentheses,
+successful active scene startup and clear missing-engine guidance. All 592
+regression assertions passed. [Windows setup and limitations](DiamondHeist/README.md#windows-launch)

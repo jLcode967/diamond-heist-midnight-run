@@ -513,6 +513,36 @@ ObjectDB shutdown warnings remain. Target-PC startup and listening checks,
 including alarm balance, still require manual verification. The official Beta
 tag is reserved for the team's confirmation of the demonstration version.
 
+## Issue 08 · Windows launcher portability
+
+The freshly downloaded ZIP could run through the editor because
+`project.godot` already points to `main.tscn`. Its original `Play.cmd`
+used an exact Godot 4.7.2 filename three directories above the launcher,
+matching the course workstation layout. An invalid `DIAMOND_HEIST_GODOT`
+override also blocked fallback. A ZIP or clone elsewhere usually has
+neither that neighboring engine folder nor an override.
+
+The launcher now checks a valid override, nearby executables and versioned
+folders, PATH aliases, and common Windows locations. It quotes the engine
+and project paths and starts with the project directory as the working
+directory. Missing-engine instructions retain editor import and F5.
+The active and historical scenes, engine configuration, and gameplay
+files are unchanged.
+
+| Windows launcher check | Result |
+| --- | --- |
+| Repository checkout with the existing neighboring course installation | Loaded active `main.tscn` from an unrelated current directory |
+| Clean ZIP-style extraction with spaces and parentheses in its path | Loaded the active scene using a quoted override, PATH after a stale override, a common per-user directory, and a nearby versioned folder |
+| Clean extraction with no discoverable engine, with and without a stale override | Launcher exited 1, printed setup and editor import guidance, and started no engine |
+
+Godot 4.7.2 logs confirmed the active scene and audio loaded in every
+successful launcher case. Separate clean-extraction regression runs passed
+132 Alpha, 127 Functional, 107 Beta and 226 retained-prototype checks, all
+with exit 0. Headless regressions still reported the certificate-store
+diagnostic and intermittent ObjectDB shutdown warnings. Launcher detection
+checks filenames and locations. Installations with custom names, or older
+Godot versions on PATH, should use an explicit compatible Godot 4 executable.
+
 ## Manual demonstration checklist
 
 - Start several runs with keyboard and mouse. Check walking, sprinting,

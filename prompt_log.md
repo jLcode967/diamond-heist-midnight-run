@@ -338,3 +338,25 @@ Imported and launched both snapshots headlessly. The candidate passed 132 Alpha,
 132, 127, 123 and 226 respectively. Recorded the candidate logs, editor settings
 and shutdown diagnostics, and outstanding manual checks in the Beta report.
 The official Beta tag remains reserved for the team's demonstration confirmation.
+
+## Issue 08 Windows launcher portability · November 30, 2026
+
+The user reported that a downloaded Beta ZIP launched by importing
+`project.godot`, but `Play.cmd` failed to find Godot. Confirmed that the
+active scene is `main.tscn` and that `full_game.tscn` is the historical
+prototype. The old launcher depended on the workstation's exact Godot
+filename and directory layout. A stale explicit override prevented fallback.
+
+Added detection for an explicit path, nearby versioned engine folders, PATH
+aliases and common Windows locations. Kept the engine and project arguments
+quoted, set the project working directory, and retained the editor import
+fallback. The first quoted-path test revealed that a trailing `\.` matched
+a file as well as a directory in CMD. Changing that check to a trailing
+backslash let valid executable paths through.
+
+The repository and clean archive both loaded the active scene from an
+unrelated directory. The archive checks exercised the quoted override,
+stale-override PATH fallback, per-user install, nearby versioned folder and
+both missing-engine cases. All 592 regression assertions passed. Recorded
+launch instructions, results and remaining headless diagnostics in the READMEs
+and Beta report. Gameplay, approved scope, and milestone tags were preserved.

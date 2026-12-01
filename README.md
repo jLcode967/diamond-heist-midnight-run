@@ -12,10 +12,17 @@ The December 1 demonstration and December 11 delivery are planned milestones.
 
 ## Play
 
-Open [DiamondHeist/project.godot](DiamondHeist/project.godot) in Godot 4 and
-press **F5**. On Windows, you can also run
-[DiamondHeist/Play.cmd](DiamondHeist/Play.cmd). For a different Godot
-installation, set `DIAMOND_HEIST_GODOT` to the executable's full path.
+Extract the downloaded ZIP or clone the repository. On Windows, double-click
+[DiamondHeist/Play.cmd](DiamondHeist/Play.cmd) with a compatible Godot 4
+installation available. The launcher works from any current directory. It
+checks `DIAMOND_HEIST_GODOT`, nearby Godot folders, `godot4.exe` or
+`godot.exe` on PATH, and common Windows install locations.
+
+If your engine is elsewhere, set `DIAMOND_HEIST_GODOT` to the full path
+of its executable. You can also import
+[DiamondHeist/project.godot](DiamondHeist/project.godot) in the Godot editor and
+press **F5**. The repository does not bundle or install the engine.
+[Detailed Windows setup](DiamondHeist/README.md#windows-launch)
 
 | Control | Action |
 | --- | --- |

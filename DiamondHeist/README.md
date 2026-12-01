@@ -6,11 +6,38 @@ DJGames • Godot 4 • Windows PC
 Functional Demonstration. See the [Beta report](BETA_REPORT.md) for evidence,
 deferred packages, and manual checks.
 
-Import `project.godot` into Godot 4 and press **F5**, or double-click
-`Play.cmd` on Windows. The launcher checks the local course installation. For another
-installation, set `DIAMOND_HEIST_GODOT` to the executable's full path
-without surrounding quotes. Godot 4.7.2 was
-used for consolidation verification.
+## Windows launch
+
+Extract the ZIP or clone the repository before running `Play.cmd` from the
+`DiamondHeist/` folder. Use a compatible Godot 4 executable. The Beta
+launcher was verified with Godot 4.7.2.
+
+The launcher checks these locations in order.
+
+1. `DIAMOND_HEIST_GODOT` if it points to an existing executable. A stale
+   setting falls through to the remaining locations.
+2. The project directory, up to three parent directories, and the repository's
+   `tools/` folder. Each location can contain an extracted `Godot*` directory.
+   For a portable setup, put your extracted Godot folder at the repository root.
+3. `godot4.exe` or `godot.exe` on PATH.
+4. Godot folders under Program Files and Local AppData, including
+   `Programs\Godot`, plus the local WinGet links directory.
+
+For an installation elsewhere, point the launcher at its full executable
+path. In PowerShell, for example:
+
+```powershell
+$env:DIAMOND_HEIST_GODOT = 'C:\Tools\Godot 4 (Windows)\Godot.exe'
+& 'C:\Projects\diamond-heist-midnight-run-main\DiamondHeist\Play.cmd'
+```
+
+The launcher uses the location of `Play.cmd` to find the game, so the current
+directory can be anywhere. If the engine is missing, the launcher explains
+the setup options. For manual launch, open the Godot editor, import this
+folder's `project.godot`, and press **F5**. The project starts `main.tscn`.
+`full_game.tscn` is the retained historical prototype.
+
+## Controls
 
 | Screen | Controls |
 | --- | --- |
