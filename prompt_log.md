@@ -322,3 +322,19 @@ one-shot assertion for the other six effects. All 132 Alpha, 127 Functional,
 107 Beta and 226 prototype checks passed. The report records diagnostics and
 the listening checklist. User acceptance covers pursuit for the milestone.
 Sponsor acceptance and alarm mix balance remain unverified.
+
+## Beta candidate consolidation · November 30, 2026
+
+The user authorized verification and publication to the existing private GitHub
+origin. Audited history, both origin URLs, milestone tags and tracked files.
+Selected the tested core at `10b484c`, including the accepted pursuit and alarm.
+The provisional pause and its evidence remain on `beta-development` at
+`0d1f177` while sponsor approval is pending. Preserved Godot paths, historical
+commits, reports, and tags. Included the existing Godot UID for the tracked
+anti-tail probe. No gameplay changes were needed.
+
+Imported and launched both snapshots headlessly. The candidate passed 132 Alpha,
+127 Functional, 107 Beta and 226 prototype checks. The provisional branch passed
+132, 127, 123 and 226 respectively. Recorded the candidate logs, editor settings
+and shutdown diagnostics, and outstanding manual checks in the Beta report.
+The official Beta tag remains reserved for the team's demonstration confirmation.

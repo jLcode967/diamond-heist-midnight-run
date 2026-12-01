@@ -144,3 +144,11 @@ and independent M/N/V behavior. All 132 Alpha, 127 Functional, 107 Beta
 and 226 prototype checks passed. Manual listening remains open. Both sponsor
 approval fields in the Pause Change Request were blank, so BETA-07 remains
 deferred. [Beta report](DiamondHeist/BETA_REPORT.md)
+
+## December 1 demonstration candidate · November 30, 2026
+
+Verified the core Beta with accepted pursuit and the continuous alarm. Headless
+startup and all 592 candidate assertions passed. The provisional pause commit
+`0d1f177` remains on local `beta-development`, pending sponsor approval.
+Manual target-PC and audio checks remain open, as does the official Beta tag.
+[Beta report and logs](DiamondHeist/BETA_REPORT.md)

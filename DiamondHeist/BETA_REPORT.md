@@ -487,6 +487,32 @@ and check that music, footsteps and event cues remain distinct at a normal
 listening level. Verify silence after victory, timeout, the last life and R
 restart. Audible mix balance remains a manual check.
 
+## December 1 demonstration candidate verification
+
+On November 30, 2026, the candidate was verified from `10b484c`, which includes
+the accepted pursuit at `9a7dfe6` and the continuous alarm. The authorization
+for pause covers provisional local testing. The tested pause commit `0d1f177`
+stays on `beta-development` pending formal sponsor approval. The candidate
+uses the existing start and restart controls.
+
+The same Godot 4.7.2 commands ran against clean archives of both snapshots.
+Editor import and headless startup exited 0 on both. Counts below are passing
+assertions, with zero failures across every suite.
+
+| Check | Demonstration candidate | Provisional branch |
+| --- | ---: | ---: |
+| [Alpha](verification/beta/publication/alpha.log) | 132 | 132 |
+| [Functional](verification/beta/publication/functional.log) | 127 | 127 |
+| [Beta](verification/beta/publication/beta.log) | 107 | 123 |
+| [Retained prototype](verification/beta/publication/prototype.log) | 226 | 226 |
+
+[Import](verification/beta/publication/import.log) reported that the sandbox
+could not save global editor settings. The project imported and [started](verification/beta/publication/startup.log)
+successfully. The Windows certificate-store diagnostic and intermittent
+ObjectDB shutdown warnings remain. Target-PC startup and listening checks,
+including alarm balance, still require manual verification. The official Beta
+tag is reserved for the team's confirmation of the demonstration version.
+
 ## Manual demonstration checklist
 
 - Start several runs with keyboard and mouse. Check walking, sprinting,

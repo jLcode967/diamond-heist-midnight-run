@@ -1,4 +1,4 @@
-# Diamond Heist — Midnight Run: Beta development
+# Diamond Heist — Midnight Run: Beta demonstration candidate
 
 DJGames • Godot 4 • Windows PC
 
@@ -58,12 +58,14 @@ alarm and restore it during extraction when effects are audible again. N
 controls the included synchronized music stems independently.
 
 During extraction, the officer with the best route time applies direct
-pressure. Another may cut across to a junction it can reach before the
-thief, using actual movement or a recent repeated route to estimate the
-crossing. Officers fall back to direct closing or reachable coordinated
-approaches if a cutoff is unavailable. Shared streets are still possible.
+pressure. The other two can take separate reachable approaches to predicted
+perimeter or repeat-route junctions when the timing works. They retain viable
+routes across replans and fall back to direct closing when needed. Shared
+streets are still possible.
 Officers guard outside sanctuary and replan on exit or respawn.
-Pause awaits sponsor approval.
+The provisional Esc pause menu at `0d1f177` remains on local
+`beta-development` pending sponsor approval. This candidate uses the
+controls in the table above.
 Weapons, shooting, warning phases, and difficulty escalation remain excluded. The separate `full_game.tscn` retains the
 historical prototype.
 
@@ -76,8 +78,8 @@ godot --headless --path . --script res://beta_tests.gd
 godot --headless --path . --script res://tests.gd
 ```
 
-The last command checks the retained prototype in isolation. It is not the
-acceptance suite for the active FD entry point.
+The last command checks the retained prototype in isolation. The other three
+suites exercise the active Beta entry point.
 
 Render nine scripted Beta captures using a graphical renderer.
 The default destination is `user://beta-preview`. Pass a new directory
