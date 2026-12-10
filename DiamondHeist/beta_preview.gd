@@ -15,7 +15,8 @@ func capture() -> void:
 		push_error("Cannot create capture directory: " + output)
 		quit(1)
 		return
-	root.size = Vector2i(1200, 840)
+	if "--keep-window-size" not in args:
+		root.size = Vector2i(1200, 840)
 	var game: Node = load("res://main.tscn").instantiate()
 	root.add_child(game)
 	game.set_process(false)
@@ -34,11 +35,13 @@ func capture() -> void:
 		game._process(0.05)
 		game.set_pause(true)
 		await frame(game, "pause-during-extraction")
+		game.pause_confirmation = "restart"
+		await frame(game, "pause-confirm-restart")
 		game.pause_confirmation = "title"
 		await frame(game, "pause-confirm-title")
 		game.queue_free()
 		await process_frame
-		print("PROVISIONAL PAUSE GRAPHICAL RESULT: " + ("FAILED" if failed else "OK"))
+		print("PAUSE GRAPHICAL RESULT: %s at %s" % ["FAILED" if failed else "OK", root.size])
 		quit(1 if failed else 0)
 		return
 	await frame(game, "title")
