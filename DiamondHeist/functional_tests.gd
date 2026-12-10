@@ -126,7 +126,7 @@ func test_pickup_and_screens(game) -> void:
 				var click := InputEventMouseButton.new()
 				click.button_index = MOUSE_BUTTON_LEFT
 				click.pressed = true
-				click.position = game.TITLE_START.get_center() if state == "title" else Vector2(10, 10)
+				click.position = game.TITLE_START.get_center() if screen == "title" else Vector2(10, 10)
 				root.push_input(click, true)
 			else:
 				var event := InputEventKey.new()
