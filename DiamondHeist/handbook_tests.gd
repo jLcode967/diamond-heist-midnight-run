@@ -42,6 +42,18 @@ func run() -> void:
 		quit(9)
 		return
 	check(game.state == "title", "Starts on the Title screen")
+	var start: Rect2 = game.TITLE_START
+	var handbook: Rect2 = game.TITLE_HANDBOOK
+	var exit: Rect2 = game.TITLE_EXIT
+	check(start.size == handbook.size and handbook.size == exit.size
+		and handbook.position - start.position == Vector2(0, 72)
+		and exit.position - handbook.position == Vector2(0, 72),
+		"Title buttons use a single size, alignment, and vertical spacing")
+	if args.size() == 1:
+		game.queue_redraw()
+		await RenderingServer.frame_post_draw
+		var title_file := args[0].get_base_dir().path_join("cr2-title.png")
+		check(root.get_texture().get_image().save_png(title_file) == OK, "Title render saved")
 	click(game.TITLE_HANDBOOK.get_center())
 	check(game.state == "handbook", "Title button opens Thief's Handbook")
 	key(KEY_R)
