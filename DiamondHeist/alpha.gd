@@ -15,6 +15,9 @@ const LASER_INACTIVE_TIME := 2.5
 const LASER_PHASE_OFFSETS := [0.0, 1.25, 2.5, 3.75]
 const LASER_CONTACT_DISTANCE := 0.3
 const SCREEN_PANEL := Color("101b30")
+const TITLE_CHASE := preload("res://title_chase.png")
+const TITLE_START := Rect2(56, 408, 324, 58)
+const CITY_BUILDING_HEIGHT := 39.0
 const PAUSE_RESUME := Rect2(430, 333, 340, 50)
 const PAUSE_RESTART := Rect2(430, 395, 340, 50)
 const PAUSE_TITLE := Rect2(430, 457, 340, 50)
@@ -294,7 +297,7 @@ func extraction_status() -> String:
 func draw_hud() -> void:
 	draw_rect(Rect2(0, 0, 1200, 96), SCREEN_PANEL)
 	label_at("DIAMOND HEIST", Vector2(34, 40), 28, Color.WHITE)
-	label_at("MIDNIGHT RUN / BETA / DJGames", Vector2(35, 66), 11, CYAN)
+	label_at("MIDNIGHT RUN / DJGames", Vector2(35, 66), 11, CYAN)
 	label_at("LIVES: " + str(lives), Vector2(440, 35), 18, Color("fda4af"))
 	label_at("DIAMOND: " + ("Acquired" if diamond else "Not Acquired"), Vector2(440, 65), 16, CYAN)
 	label_at("ESCAPE: " + escape_time_text(), Vector2(810, 36), 24, GOLD)
@@ -309,20 +312,37 @@ func escape_time_text() -> String:
 	return "%02d:%02d" % [seconds / 60, seconds % 60]
 
 func draw_title_screen() -> void:
-	draw_rect(Rect2(200, 150, 800, 540), SCREEN_PANEL)
-	label_at("DIAMOND HEIST — MIDNIGHT RUN", Vector2(600, 231), 36, GOLD, true)
-	label_at("Steal the diamond, evade the police, and reach the hideout.", Vector2(600, 278), 22, Color.WHITE, true)
-	label_at("Start with %d lives. Once you acquire the diamond, you have %d seconds to escape."
-		% [STARTING_LIVES, int(ESCAPE_SECONDS)], Vector2(600, 316), 17, Color("9fb3cc"), true)
-	draw_rect(Rect2(470, 356, 260, 56), GOLD)
-	label_at("START GAME", Vector2(600, 392), 23, Color("080f20"), true)
-	label_at("Press Enter, Space, or R, or left-click anywhere to start.", Vector2(600, 448), 18, CYAN, true)
-	label_at("WASD / Arrow Keys — Move", Vector2(600, 505), 18, Color.WHITE, true)
-	label_at("Shift — Hold to sprint", Vector2(600, 537), 18, Color.WHITE, true)
-	label_at("E — Acquire or deliver the diamond", Vector2(600, 569), 18, Color.WHITE, true)
-	label_at("R — Restart    Esc — Pause", Vector2(600, 601), 18, Color.WHITE, true)
-	label_at("M: Mute   N: Music   V: Sound effects", Vector2(600, 630), 15, CYAN, true)
-	label_at("DJGames", Vector2(600, 656), 16, CYAN, true)
+	draw_texture_rect(TITLE_CHASE, Rect2(0, 82, 1200, 676), false)
+	label_at("DIAMOND", Vector2(54, 239), 62, Color.WHITE)
+	label_at("HEIST", Vector2(54, 299), 62, Color.WHITE)
+	label_at("MIDNIGHT RUN", Vector2(57, 337), 24, CYAN)
+	draw_pause_button(TITLE_START, "Start Game", GOLD)
+	label_at("Enter / Space / R or click to start", Vector2(56, 491), 17, Color.WHITE)
+	draw_rect(Rect2(42, 521, 380, 205), Color("101b30ec"))
+	label_at("Steal the diamond and reach the Hideout.", Vector2(56, 550), 17, Color.WHITE)
+	label_at("%d lives  /  %d seconds after pickup" % [STARTING_LIVES, int(ESCAPE_SECONDS)],
+		Vector2(56, 579), 16, GOLD)
+	label_at("WASD / Arrows  Move     Shift  Sprint", Vector2(56, 615), 16, Color.WHITE)
+	label_at("E  Acquire / deliver     R  Restart     Esc  Pause", Vector2(56, 642), 16, Color.WHITE)
+	label_at("M  Mute     N  Music     V  Sound effects", Vector2(56, 690), 16, CYAN)
+
+func draw_city_building(block: Rect2) -> void:
+	var front_left := block.position + Vector2(0, block.size.y)
+	var right := block.position + Vector2(block.size.x, 0)
+	var corner := block.end
+	draw_building_face(front_left, corner, Color("22354e"))
+	draw_building_face(right, corner, Color("17263d"))
+	tile(block, Color("3c506c"), CITY_BUILDING_HEIGHT)
+	tile(block.grow(-0.22), Color("293b55"), CITY_BUILDING_HEIGHT + 1.0)
+
+func draw_building_face(start: Vector2, end: Vector2, wall: Color) -> void:
+	polygon([iso(start), iso(end), iso(end, CITY_BUILDING_HEIGHT), iso(start, CITY_BUILDING_HEIGHT)], wall)
+	for column in 3:
+		var left := start.lerp(end, (column + 0.30) / 3.0)
+		var right := start.lerp(end, (column + 0.70) / 3.0)
+		for sill in [11.0, 24.0]:
+			polygon([iso(left, sill), iso(right, sill), iso(right, sill + 6.0), iso(left, sill + 6.0)],
+				Color("e8bc70"))
 
 func draw_overlay() -> void:
 	draw_rect(Rect2(250, 290, 700, 190), SCREEN_PANEL)
@@ -384,9 +404,7 @@ func _draw() -> void:
 		ring(SAFE, r, GREEN if r == 1.8 else Color("24574c"), 3)
 	label_at("+", iso(SAFE) + Vector2(0, 8), 35, GREEN, true)
 	label_at("SANCTUARY", iso(SAFE) + Vector2(0, -47), 17, GREEN, true)
-	label_at("POLICE CANNOT ENTER", iso(SAFE) + Vector2(0, -29), 11, GREEN, true)
 	label_at("HIDEOUT", iso(HOME) + Vector2(0, -29), 19, GREEN, true)
-	label_at("E  /  DELIVER", iso(HOME) + Vector2(0, -10), 11, GREEN, true)
 	draw_beta_lasers()
 	var objects: Array[Dictionary] = []
 	# Sort ground anchors, never roof height or character bobbing. A building's
@@ -403,7 +421,7 @@ func _draw() -> void:
 		return a.depth < b.depth)
 	for object in objects:
 		match object.kind:
-			"building": draw_building(buildings[object.index], object.index)
+			"building": draw_city_building(buildings[object.index])
 			"player": draw_actor(player, false)
 			"cop": draw_actor(cops[object.index], true, object.index)
 	# Keep the thief easy to locate even behind a tall building.

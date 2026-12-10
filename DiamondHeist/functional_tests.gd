@@ -30,8 +30,20 @@ func run() -> void:
 	root.add_child(game)
 	game.set_process(false)
 	check(game.state == "title", "FD-04: entry point still opens Title")
-	check(game.buildings.size() == 21 and game.SPAWNS.size() == 8,
-		"Alpha city and eight spawn choices remain unchanged")
+	check(game.SIZE == 22 and game.buildings.size() == 21 and game.SPAWNS.size() == 8,
+		"22 × 22 city, 21 buildings and eight spawn choices remain unchanged")
+	var building_origins := [
+		Vector2(3, 3), Vector2(3, 7), Vector2(3, 11), Vector2(3, 15), Vector2(3, 19),
+		Vector2(7, 3), Vector2(7, 7), Vector2(7, 15), Vector2(7, 19),
+		Vector2(11, 3), Vector2(11, 15), Vector2(11, 19),
+		Vector2(15, 3), Vector2(15, 7), Vector2(15, 11), Vector2(15, 15), Vector2(15, 19),
+		Vector2(19, 3), Vector2(19, 7), Vector2(19, 11), Vector2(19, 15),
+	]
+	var expected_footprints: Array[Rect2] = []
+	for origin in building_origins:
+		expected_footprints.append(Rect2(origin, Vector2(1.8, 1.8)))
+	check(game.buildings == expected_footprints,
+		"All 21 buildings retain the Beta positions and identical collision footprints")
 	test_title_is_inactive(game)
 	test_pickup_and_screens(game)
 	test_police(game)

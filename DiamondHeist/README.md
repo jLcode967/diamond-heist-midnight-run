@@ -1,10 +1,10 @@
-# Diamond Heist — Midnight Run: Beta demonstration candidate
+# Diamond Heist — Midnight Run
 
 DJGames • Godot 4 • Windows PC
 
-**Active build on this branch.** The authorized Beta packages extend the
-Functional Demonstration. See the [Beta report](BETA_REPORT.md) for evidence,
-deferred packages, and manual checks.
+Play the final game from this `DiamondHeist/` source directory or open the
+standalone Windows executable. The [Beta report](BETA_REPORT.md) records the
+demonstration baseline.
 
 ## Windows launch
 
@@ -32,7 +32,13 @@ $env:DIAMOND_HEIST_GODOT = 'C:\Tools\Godot 4 (Windows)\Godot.exe'
 ```
 
 The launcher uses the location of `Play.cmd` to find the game, so the current
-directory can be anywhere. If the engine is missing, the launcher explains
+directory can be anywhere. The standalone Windows x86-64 build includes Godot.
+On the course workstation, extract the final ZIP from the sibling
+`Diamond Heist-Final` folder and double-click `Diamond Heist - Midnight Run.exe`.
+To rebuild, copy [the export preset](deployment/export_presets.cfg) to
+`export_presets.cfg` inside a clean archive of this Godot project. Import the
+project in Godot 4.7.2 with the matching Windows release templates, then export
+with the **Windows x86-64 Release** preset. If the engine is missing, the launcher explains
 the setup options. For manual launch, open the Godot editor, import this
 folder's `project.godot`, and press **F5**. The project starts `main.tscn`.
 `full_game.tscn` is the retained historical prototype.
@@ -42,9 +48,10 @@ folder's `project.godot`, and press **F5**. The project starts `main.tscn`.
 | Screen | Controls |
 | --- | --- |
 | Title | Enter, Space, R, or left-click anywhere starts a new game |
-| Won / Lost | Enter, Space, R, or left-click anywhere restarts |
-| Playing | WASD / arrows move, hold Shift to sprint, E acquires or delivers, R restarts |
-| Any screen | M toggles master mute, N toggles music, V toggles effects |
+| Won / Lost | Enter, Space, R, or left-click restarts. Esc returns to Title. |
+| Playing | WASD / arrows move, hold Shift to sprint, E acquires or delivers, R restarts, Esc pauses |
+| Paused | Esc or Resume Game continues. Restart Game and Return to Title each ask for confirmation. Esc or Cancel closes the confirmation. |
+| Outside pause | M toggles master mute, N toggles music, V toggles effects |
 
 Each start or restart selects one of eight fixed street positions. Repeats are
 allowed. The city, buildings, northern bank and southern hideout remain fixed.
@@ -90,9 +97,9 @@ perimeter or repeat-route junctions when the timing works. They retain viable
 routes across replans and fall back to direct closing when needed. Shared
 streets are still possible.
 Officers guard outside sanctuary and replan on exit or respawn.
-The provisional Esc pause menu at `0d1f177` remains on local
-`beta-development` pending sponsor approval. This candidate uses the
-controls in the table above.
+Pause freezes movement, pursuit, laser cycling, and the countdown. The
+continuous alarm pauses with gameplay and resumes with the same audio
+preferences.
 Weapons, shooting, warning phases, and difficulty escalation remain excluded. The separate `full_game.tscn` retains the
 historical prototype.
 
@@ -125,8 +132,8 @@ godot --path . --script res://beta_preview.gd -- res://verification/local-beta-p
 | — | `1fab9ba` | Functional Demonstration implementation, FD-01–07 |
 | `v0.2-functional` | `d296038` | November 27 Functional Demonstration implementation reference and recorded verification |
 
-The original Functional Demo branch remains at `d296038`. No Beta or release
-tag is assigned.
+The original Functional Demo branch remains at `d296038`. Historical
+demonstration builds and tags are preserved.
 
 ## Evidence and archives
 
@@ -142,10 +149,8 @@ tag is assigned.
   folder holds historical ZIPs, checksums, and restoration instructions.
   It is outside this Git repository and will not be available through GitHub.
 
-Human playtesting, listening on the target Windows device, team acceptance,
-and a standalone Windows export are pending. The Alpha and prototype suites
-passed with pre-existing ObjectDB shutdown warnings. See the consolidation
-verification record for counts and test details.
+See the final implementation report for final build verification and the
+outstanding manual checks.
 
 ## Historical Development Notes
 
