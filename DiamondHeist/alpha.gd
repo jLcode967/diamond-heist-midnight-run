@@ -21,7 +21,7 @@ const CITY_BUILDING_HEIGHT := 39.0
 const PAUSE_RESUME := Rect2(430, 333, 340, 50)
 const PAUSE_RESTART := Rect2(430, 395, 340, 50)
 const PAUSE_TITLE := Rect2(430, 457, 340, 50)
-const PAUSE_CONFIRM := Rect2(430, 519, 340, 42)
+const PAUSE_CONFIRM := PAUSE_RESTART
 var extraction_active := false
 var initial_spawn := Vector2.ZERO
 var functional_audio: Node
@@ -115,7 +115,8 @@ func _unhandled_input(event: InputEvent) -> void:
 				if PAUSE_RESUME.has_point(point):
 					pause_confirmation = ""
 					queue_redraw()
-				elif PAUSE_CONFIRM.has_point(point):
+				# The confirm button occupies the same row as the pause menu’s Restart.
+				elif not event.double_click and PAUSE_CONFIRM.has_point(point):
 					if pause_confirmation == "title":
 						return_to_title()
 					else:

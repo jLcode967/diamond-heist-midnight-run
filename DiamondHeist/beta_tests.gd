@@ -248,15 +248,22 @@ func pause_snapshot(game: Node) -> Array:
 		range(game.LASERS.size()).map(func(i: int) -> bool: return game.laser_active(i))]
 
 
-func click_pause(game: Node, point: Vector2, button: MouseButton = MOUSE_BUTTON_LEFT) -> void:
+func click_pause(game: Node, point: Vector2, button: MouseButton = MOUSE_BUTTON_LEFT,
+		double_click: bool = false) -> void:
 	var event := InputEventMouseButton.new()
 	event.position = game.get_global_transform_with_canvas() * point
 	event.button_index = button
 	event.pressed = true
+	event.double_click = double_click
 	root.push_input(event, true)
 
 
 func test_pause(game: Node) -> void:
+	var cancel: Rect2 = game.PAUSE_RESUME
+	var confirm: Rect2 = game.PAUSE_CONFIRM
+	check(cancel.size == Vector2(340, 50) and confirm.size == cancel.size
+		and confirm.position.x == cancel.position.x and confirm.position.y - cancel.end.y == 12.0,
+		"Cancel and either confirmation action share the Beta button size, alignment and 12 px gap")
 	game.reset_game()
 	game.player = game.ALPHA_BANK
 	send_key(KEY_ESCAPE)
@@ -323,10 +330,10 @@ func test_pause(game: Node) -> void:
 	click_pause(game, game.PAUSE_RESUME.get_center())
 	check(game.state == "paused" and game.pause_confirmation.is_empty(), "Cancel button returns to the pause menu")
 	click_pause(game, game.PAUSE_RESTART.get_center())
-	click_pause(game, game.PAUSE_RESTART.get_center())
+	click_pause(game, game.PAUSE_RESTART.get_center(), MOUSE_BUTTON_LEFT, true)
 	game._process(8.0)
 	check(game.state == "paused" and game.pause_confirmation == "restart"
-		and pause_snapshot(game) == before, "Restart confirmation keeps the run frozen and ignores repeated clicks")
+		and pause_snapshot(game) == before, "Restart confirmation keeps the run frozen and ignores a double-click")
 	click_pause(game, game.PAUSE_RESUME.get_center())
 	check(game.state == "paused" and game.pause_confirmation.is_empty() and pause_snapshot(game) == before,
 		"Cancel closes restart confirmation and preserves the suspended run")
