@@ -17,15 +17,7 @@ set "search_dir=%project_dir%"
 call :try_project_ancestors
 if defined godot_engine goto launch
 for %%D in ("%~dp0..\tools") do set "search_dir=%%~fD"
-call :try_project_ancestors
 call :try_godot_root
-if defined godot_engine exit /b
-for %%D in ("%search_dir%\..") do set "parent_dir=%%~fD"
-if /i "%parent_dir%"=="%search_dir%" exit /b
-set "search_dir=%parent_dir%"
-goto try_project_ancestors
-
-:try_godot_root
 if defined godot_engine goto launch
 
 rem Look in PATH only. Do not search the caller's current directory.
@@ -37,42 +29,18 @@ for %%N in (godot4.exe godot.exe) do (
 
 if defined ProgramFiles (
     set "search_dir=%ProgramFiles%\Godot"
-    call :try_project_ancestors
-call :try_godot_root
-if defined godot_engine exit /b
-for %%D in ("%search_dir%\..") do set "parent_dir=%%~fD"
-if /i "%parent_dir%"=="%search_dir%" exit /b
-set "search_dir=%parent_dir%"
-goto try_project_ancestors
-
-:try_godot_root
+    call :try_godot_root
     if defined godot_engine goto launch
 )
 if not "%ProgramFiles(x86)%"=="" (
     set "search_dir=%ProgramFiles(x86)%\Godot"
-    call :try_project_ancestors
-call :try_godot_root
-if defined godot_engine exit /b
-for %%D in ("%search_dir%\..") do set "parent_dir=%%~fD"
-if /i "%parent_dir%"=="%search_dir%" exit /b
-set "search_dir=%parent_dir%"
-goto try_project_ancestors
-
-:try_godot_root
+    call :try_godot_root
     if defined godot_engine goto launch
 )
 if defined LOCALAPPDATA (
     for %%D in ("%LOCALAPPDATA%\Programs\Godot" "%LOCALAPPDATA%\Godot" "%LOCALAPPDATA%\Microsoft\WinGet\Links") do (
         set "search_dir=%%~fD"
-        call :try_project_ancestors
-call :try_godot_root
-if defined godot_engine exit /b
-for %%D in ("%search_dir%\..") do set "parent_dir=%%~fD"
-if /i "%parent_dir%"=="%search_dir%" exit /b
-set "search_dir=%parent_dir%"
-goto try_project_ancestors
-
-:try_godot_root
+        call :try_godot_root
         if defined godot_engine goto launch
     )
 )
