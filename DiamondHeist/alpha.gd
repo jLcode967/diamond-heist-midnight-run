@@ -15,10 +15,15 @@ const LASER_INACTIVE_TIME := 2.5
 const LASER_PHASE_OFFSETS := [0.0, 1.25, 2.5, 3.75]
 const LASER_CONTACT_DISTANCE := 0.3
 const SCREEN_PANEL := Color("101b30")
+const PAUSE_RESUME := Rect2(430, 333, 340, 50)
+const PAUSE_RESTART := Rect2(430, 395, 340, 50)
+const PAUSE_TITLE := Rect2(430, 457, 340, 50)
+const PAUSE_CONFIRM := Rect2(430, 519, 340, 42)
 var extraction_active := false
 var initial_spawn := Vector2.ZERO
 var functional_audio: Node
 var pursuit := preload("res://pursuit.gd").new()
+var pause_confirmation := ""
 
 func _ready() -> void:
 	build_city()
@@ -31,6 +36,7 @@ func build_city() -> void:
 	pursuit.build(self)
 
 func reset_game() -> void:
+	pause_confirmation = ""
 	player = SPAWNS.pick_random()
 	initial_spawn = player
 	assert(valid_cop_spawns(), "Three officers require clear street spawns.")
@@ -100,11 +106,45 @@ func apply_damage(cause: String) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-		if state in ["title", "won", "lost"]:
+		if state == "paused":
+			var point: Vector2 = get_global_transform_with_canvas().affine_inverse() * event.position
+			if not pause_confirmation.is_empty():
+				if PAUSE_RESUME.has_point(point):
+					pause_confirmation = ""
+					queue_redraw()
+				elif PAUSE_CONFIRM.has_point(point):
+					if pause_confirmation == "title":
+						return_to_title()
+					else:
+						reset_game()
+			elif PAUSE_RESUME.has_point(point):
+				set_pause(false)
+			elif PAUSE_RESTART.has_point(point):
+				pause_confirmation = "restart"
+				queue_redraw()
+			elif PAUSE_TITLE.has_point(point):
+				pause_confirmation = "title"
+				queue_redraw()
+		elif state in ["title", "won", "lost"]:
 			reset_game()
 
 func _unhandled_key_input(event: InputEvent) -> void:
 	if not event is InputEventKey or not event.pressed or event.echo:
+		return
+	if event.keycode == KEY_ESCAPE:
+		match state:
+			"playing":
+				set_pause(true)
+			"paused":
+				if not pause_confirmation.is_empty():
+					pause_confirmation = ""
+					queue_redraw()
+				else:
+					set_pause(false)
+			"won", "lost":
+				return_to_title()
+		return
+	if state == "paused":
 		return
 	match event.keycode:
 		KEY_R:
@@ -127,7 +167,19 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			functional_audio.apply_preferences()
 			queue_redraw()
 
+func set_pause(paused: bool) -> void:
+	state = "paused" if paused else "playing"
+	pause_confirmation = ""
+	functional_audio.set_gameplay_paused(paused)
+	queue_redraw()
+
+func return_to_title() -> void:
+	reset_game()
+	state = "title"
+
 func _process(delta: float) -> void:
+	if state == "paused":
+		return
 	functional_audio.update_music(delta, state == "playing" and extraction_active and not in_safe_zone(player),
 		state in ["won", "lost"])
 	if state != "playing":
@@ -176,7 +228,7 @@ func laser_phase(index: int) -> float:
 	return fposmod(alarm_time + LASER_PHASE_OFFSETS[index], LASER_CYCLE)
 
 func laser_active(index: int) -> bool:
-	return extraction_active and state == "playing" and laser_phase(index) >= LASER_INACTIVE_TIME
+	return extraction_active and state in ["playing", "paused"] and laser_phase(index) >= LASER_INACTIVE_TIME
 
 func update_beta_lasers(previous_position: Vector2) -> void:
 	if not extraction_active or state != "playing" or immunity > 0.0 or in_safe_zone(player):
@@ -250,7 +302,7 @@ func draw_hud() -> void:
 	label_at(functional_audio.audio_status(), Vector2(440, 88), 13, CYAN)
 	draw_rect(Rect2(30, 730, 1140, 80), Color("132239"))
 	label_at(interaction_prompt(), Vector2(50, 759), 16, Color.WHITE)
-	label_at("WASD / ARROWS  Move       SHIFT (hold)  Sprint       E  Acquire / deliver       R  Restart", Vector2(50, 790), 14, Color("9fb3cc"))
+	label_at("WASD / ARROWS  Move       SHIFT  Sprint       E  Acquire / deliver       R  Restart       ESC  Pause", Vector2(50, 790), 14, Color("9fb3cc"))
 
 func escape_time_text() -> String:
 	var seconds := ceili(remaining)
@@ -268,7 +320,7 @@ func draw_title_screen() -> void:
 	label_at("WASD / Arrow Keys — Move", Vector2(600, 505), 18, Color.WHITE, true)
 	label_at("Shift — Hold to sprint", Vector2(600, 537), 18, Color.WHITE, true)
 	label_at("E — Acquire or deliver the diamond", Vector2(600, 569), 18, Color.WHITE, true)
-	label_at("R — Restart", Vector2(600, 601), 18, Color.WHITE, true)
+	label_at("R — Restart    Esc — Pause", Vector2(600, 601), 18, Color.WHITE, true)
 	label_at("M: Mute   N: Music   V: Sound effects", Vector2(600, 630), 15, CYAN, true)
 	label_at("DJGames", Vector2(600, 656), 16, CYAN, true)
 
@@ -282,7 +334,30 @@ func draw_overlay() -> void:
 	else:
 		label_at("BUSTED", Vector2(600, 355), 36, GOLD, true)
 		label_at(message, Vector2(600, 401), 20, Color.WHITE, true)
-	label_at("ENTER / SPACE / R or LEFT CLICK anywhere to restart", Vector2(600, 447), 18, CYAN, true)
+	label_at("ENTER / SPACE / R or LEFT CLICK to restart   •   ESC for Title", Vector2(600, 447), 17, CYAN, true)
+
+func draw_pause_screen() -> void:
+	draw_rect(Rect2(0, 96, 1200, 634), Color(0.03, 0.06, 0.12, 0.64))
+	draw_rect(Rect2(290, 238, 620, 330), SCREEN_PANEL)
+	var confirming := not pause_confirmation.is_empty()
+	var heading := "GAME PAUSED"
+	if confirming:
+		heading = "RESTART GAME?" if pause_confirmation == "restart" else "RETURN TO TITLE?"
+	var hint := "This will end the current run." if confirming else "Esc resumes this run."
+	label_at(heading, Vector2(600, 280), 32, GOLD, true)
+	label_at(hint, Vector2(600, 310), 18, Color.WHITE, true)
+	draw_pause_button(PAUSE_RESUME, "Cancel" if confirming else "Resume Game", GOLD)
+	if confirming:
+		var caption := "Confirm Restart" if pause_confirmation == "restart" else "End Run and Return"
+		draw_pause_button(PAUSE_CONFIRM, caption, Color("243850"))
+	else:
+		draw_pause_button(PAUSE_RESTART, "Restart Game", Color("243850"))
+		draw_pause_button(PAUSE_TITLE, "Return to Title", Color("243850"))
+
+func draw_pause_button(bounds: Rect2, caption: String, fill: Color) -> void:
+	draw_rect(bounds, fill)
+	label_at(caption, bounds.get_center() + Vector2(0, 7), 20,
+		Color("080f20") if fill == GOLD else Color.WHITE, true)
 
 func _draw() -> void:
 	draw_rect(Rect2(0, 0, 1200, 840), Color("080f20"))
@@ -335,6 +410,8 @@ func _draw() -> void:
 	var marker := iso(player) + Vector2(0, -44)
 	polygon([marker + Vector2(-5, -5), marker + Vector2(5, -5), marker + Vector2(0, 1)], CYAN)
 	draw_hud()
-	if state != "playing":
+	if state == "paused":
+		draw_pause_screen()
+	elif state != "playing":
 		draw_overlay()
 

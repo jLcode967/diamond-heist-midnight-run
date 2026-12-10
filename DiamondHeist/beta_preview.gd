@@ -22,6 +22,25 @@ func capture() -> void:
 	var audio: Node = game.functional_audio
 	audio.effects_enabled = false
 	audio.apply_preferences()
+	if "--pause-only" in args:
+		game.reset_game()
+		game.player = game.SPAWNS[0]
+		game.set_pause(true)
+		await frame(game, "pause-before-pickup")
+		game.set_pause(false)
+		game.player = game.ALPHA_BANK
+		game.interact()
+		game.player = Vector2(18, 6)
+		game._process(0.05)
+		game.set_pause(true)
+		await frame(game, "pause-during-extraction")
+		game.pause_confirmation = "title"
+		await frame(game, "pause-confirm-title")
+		game.queue_free()
+		await process_frame
+		print("PROVISIONAL PAUSE GRAPHICAL RESULT: " + ("FAILED" if failed else "OK"))
+		quit(1 if failed else 0)
+		return
 	await frame(game, "title")
 	game.reset_game()
 	game.player = game.SPAWNS[0]

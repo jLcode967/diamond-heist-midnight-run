@@ -30,6 +30,7 @@ func run() -> void:
 	test_live_escape(game)
 	test_audio(game)
 	await test_alarm(game)
+	await test_pause(game)
 	game.functional_audio.reset_session()
 	for voice in game.functional_audio.music_voices:
 		voice.stop()
@@ -238,6 +239,130 @@ func test_alarm(game: Node) -> void:
 	check(not alarm.playing and not alarm.stream_paused and not audio.alarm_active
 		and audio.alarm_voice == alarm and audio.get_child_count() == 8,
 		"Restart while muted clears the alarm and reuses the same voice")
+
+func pause_snapshot(game: Node) -> Array:
+	return [game.player, game.cops.duplicate(), game.remaining, game.alarm_time,
+		game.elapsed, game.immunity, game.checkpoint, game.lives, game.diamond,
+		game.extraction_active, game.pursuit.plan_age, game.pursuit.trail_clock,
+		game.pursuit.routes.duplicate(), game.pursuit.cursors.duplicate(), game.functional_audio.step_remaining,
+		range(game.LASERS.size()).map(func(i: int) -> bool: return game.laser_active(i))]
+
+
+func click_pause(game: Node, point: Vector2, button: MouseButton = MOUSE_BUTTON_LEFT) -> void:
+	var event := InputEventMouseButton.new()
+	event.position = game.get_global_transform_with_canvas() * point
+	event.button_index = button
+	event.pressed = true
+	root.push_input(event, true)
+
+
+func test_pause(game: Node) -> void:
+	game.reset_game()
+	game.player = game.ALPHA_BANK
+	send_key(KEY_ESCAPE)
+	var before := pause_snapshot(game)
+	send_key(KEY_E)
+	send_key(KEY_R)
+	send_key(KEY_ENTER)
+	send_key(KEY_SPACE)
+	click_pause(game, Vector2(10, 10))
+	click_pause(game, game.PAUSE_RESUME.get_center(), MOUSE_BUTTON_RIGHT)
+	physical_key(KEY_D, true)
+	game._process(1.0)
+	physical_key(KEY_D, false)
+	check(game.state == "paused" and pause_snapshot(game) == before,
+		"Pre-pickup Esc pauses and blocks movement, interaction, restart and outside clicks")
+	send_key(KEY_ESCAPE)
+	check(game.state == "playing" and pause_snapshot(game) == before, "Esc resumes the same pre-pickup run")
+
+	acquire(game)
+	send_key(KEY_N)
+	var audio: Node = game.functional_audio
+	game.player = Vector2(18, 6)
+	physical_key(KEY_A, true)
+	game._process(0.05)
+	physical_key(KEY_A, false)
+	var voices: Array[AudioStreamPlayer] = [audio.alarm_voice, audio.movement, audio.music_voices[0],
+		audio.music_voices[1], audio.cue_voices.diamond]
+	var playbacks := voices.map(func(voice: AudioStreamPlayer) -> AudioStreamPlayback: return voice.get_stream_playback())
+	send_key(KEY_ESCAPE)
+	before = pause_snapshot(game)
+	await create_timer(0.1).timeout
+	physical_key(KEY_W, true)
+	game._process(160.0)
+	physical_key(KEY_W, false)
+	game.apply_damage("Paused contact")
+	check(game.state == "paused" and pause_snapshot(game) == before,
+		"Active pause freezes actors, hazards, countdown, pursuit planning and audio cadence")
+	check(voices.all(func(voice: AudioStreamPlayer) -> bool: return voice.has_stream_playback() and voice.stream_paused)
+		and voices.map(func(voice: AudioStreamPlayer) -> AudioStreamPlayback: return voice.get_stream_playback()) == playbacks,
+		"Pause suspends alarm, footsteps, pickup cue and both music stems")
+	click_pause(game, game.PAUSE_RESUME.get_center())
+	check(game.state == "playing" and pause_snapshot(game) == before
+		and voices.all(func(voice: AudioStreamPlayer) -> bool: return not voice.stream_paused)
+		and voices.map(func(voice: AudioStreamPlayer) -> AudioStreamPlayback: return voice.get_stream_playback()) == playbacks,
+		"Resume button preserves game state and the same audio playback objects")
+
+	game.player = game.SAFE
+	game._process(0.05)
+	game.player = Vector2(6, 10)
+	game.catch_player()
+	check(game.checkpoint and game.player == game.SAFE and game.immunity == 3.0,
+		"Pause fixture reaches sanctuary with active respawn immunity")
+	send_key(KEY_ESCAPE)
+	before = pause_snapshot(game)
+	game._process(4.0)
+	check(pause_snapshot(game) == before, "Sanctuary and immunity are frozen while paused")
+	click_pause(game, game.PAUSE_TITLE.get_center())
+	click_pause(game, game.PAUSE_TITLE.get_center())
+	check(game.state == "paused" and game.pause_confirmation == "title" and pause_snapshot(game) == before,
+		"A repeated Return to Title click cannot bypass confirmation or lose progress")
+	send_key(KEY_ESCAPE)
+	check(game.state == "paused" and game.pause_confirmation.is_empty(), "Esc cancels the exit confirmation")
+	click_pause(game, game.PAUSE_TITLE.get_center())
+	click_pause(game, game.PAUSE_RESUME.get_center())
+	check(game.state == "paused" and game.pause_confirmation.is_empty(), "Cancel button returns to the pause menu")
+	click_pause(game, game.PAUSE_RESTART.get_center())
+	click_pause(game, game.PAUSE_RESTART.get_center())
+	game._process(8.0)
+	check(game.state == "paused" and game.pause_confirmation == "restart"
+		and pause_snapshot(game) == before, "Restart confirmation keeps the run frozen and ignores repeated clicks")
+	click_pause(game, game.PAUSE_RESUME.get_center())
+	check(game.state == "paused" and game.pause_confirmation.is_empty() and pause_snapshot(game) == before,
+		"Cancel closes restart confirmation and preserves the suspended run")
+	click_pause(game, game.PAUSE_RESTART.get_center())
+	click_pause(game, game.PAUSE_CONFIRM.get_center())
+	check(game.state == "playing" and game.SPAWNS.has(game.player) and game.cops == game.COP_STARTS
+		and not game.diamond and not game.checkpoint and game.immunity == 0.0 and game.lives == 3
+		and game.remaining == 150.0 and game.alarm_time == 0.0 and game.pursuit.routes.is_empty()
+		and not audio.alarm_voice.playing and not audio.gameplay_paused and audio.music_enabled,
+		"Restart button resets the whole run and restores independent audio preferences")
+
+	acquire(game)
+	send_key(KEY_ESCAPE)
+	click_pause(game, game.PAUSE_TITLE.get_center())
+	game._process(8.0)
+	check(game.state == "paused" and game.remaining == 150.0,
+		"Return-to-title confirmation keeps the extraction timer suspended")
+	click_pause(game, game.PAUSE_CONFIRM.get_center())
+	check(game.state == "title" and not game.extraction_active and not game.diamond
+		and not audio.alarm_active and not audio.alarm_voice.playing and not audio.gameplay_paused,
+		"Confirmed Return to Title clears the run and stops session audio")
+	send_key(KEY_ESCAPE)
+	check(game.state == "title", "Esc on Title leaves Title open")
+	send_key(KEY_SPACE)
+	check(game.state == "playing" and game.remaining == 150.0, "Title start controls still work after exiting a run")
+	for end in ["won", "lost"]:
+		acquire(game)
+		if end == "won":
+			game.player = game.HOME
+			game.interact()
+		else:
+			game._process(150.0)
+		send_key(KEY_ESCAPE)
+		check(game.state == "title" and not audio.outcome.playing, "Esc returns from %s to Title and clears result audio" % end)
+	send_key(KEY_N)
+
 
 func send_key(code: Key) -> void:
 	var event := InputEventKey.new()

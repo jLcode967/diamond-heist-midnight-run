@@ -6,6 +6,7 @@ var movement := AudioStreamPlayer.new()
 var outcome := AudioStreamPlayer.new()
 var alarm_voice := AudioStreamPlayer.new()
 var alarm_active := false
+var gameplay_paused := false
 const EVENT_CUES := ["diamond", "checkpoint", "damage"]
 const MUSIC_FILES := ["res://audio/midnight_theme.wav", "res://audio/pursuit_layer.wav"]
 var cue_voices: Dictionary = {}
@@ -100,6 +101,7 @@ func synthesize(key: String) -> AudioStreamWAV:
 func reset_session() -> void:
 	set_alarm_active(false)
 	stop_one_shots()
+	set_gameplay_paused(false)
 	result_played = false
 
 func update_movement(moving: bool, sprinting: bool, delta: float) -> void:
@@ -142,11 +144,11 @@ func sync_alarm() -> void:
 	if not alarm_active:
 		alarm_voice.stop()
 		alarm_voice.stream_paused = false
-	elif effects_audible():
+	elif effects_audible() and not gameplay_paused:
 		alarm_voice.stream_paused = false
-		if not alarm_voice.playing:
+		if not alarm_voice.has_stream_playback():
 			alarm_voice.play()
-	elif alarm_voice.playing:
+	elif alarm_voice.has_stream_playback():
 		alarm_voice.stream_paused = true
 
 func effects_audible() -> bool:
@@ -161,14 +163,24 @@ func stop_one_shots() -> void:
 	for voice in cue_voices.values():
 		voice.stop()
 
+func set_gameplay_paused(paused: bool) -> void:
+	if gameplay_paused == paused:
+		return
+	gameplay_paused = paused
+	movement.stream_paused = paused
+	outcome.stream_paused = paused
+	for voice in cue_voices.values():
+		voice.stream_paused = paused
+	apply_preferences()
+
 func apply_preferences() -> void:
 	if not effects_audible():
 		stop_one_shots()
 	sync_alarm()
 	for voice in music_voices:
-		if music_audible() and voice.stream != null and not voice.playing:
+		if music_audible() and not gameplay_paused and voice.stream != null and not voice.has_stream_playback():
 			voice.play()
-		voice.stream_paused = not music_audible()
+		voice.stream_paused = not music_audible() or gameplay_paused
 
 func audio_status() -> String:
 	return "AUDIO M: %s   N MUSIC: %s   V SFX: %s" % [
