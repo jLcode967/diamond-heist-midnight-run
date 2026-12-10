@@ -31,11 +31,8 @@ func run() -> void:
 	root.add_child(game)
 	game.set_process(false)
 	var args := OS.get_cmdline_user_args()
-	if "--exit-button" in args or "--exit-key" in args:
-		if "--exit-button" in args:
-			click(game.TITLE_EXIT.get_center())
-		else:
-			key(KEY_Q)
+	if "--exit-button" in args:
+		click(game.TITLE_EXIT.get_center())
 		check(game.state == "title" and game.initial_spawn == Vector2.ZERO
 			and game.elapsed == 0.0 and game.cops.is_empty(), "Exit leaves the game session unstarted")
 		if failures > 0:
@@ -74,7 +71,10 @@ func run() -> void:
 	click(game.HANDBOOK_BACK.get_center())
 	check(game.state == "title", "Return to Title button returns to Title")
 	key(KEY_F1)
-	check(game.state == "handbook", "F1 opens Thief's Handbook")
+	key(KEY_Q)
+	check(game.state == "title" and game.initial_spawn == Vector2.ZERO,
+		"F1 and Q leave the Title screen open without starting gameplay")
+	click(game.TITLE_HANDBOOK.get_center())
 	key(KEY_ESCAPE)
 	check(game.state == "title", "Esc returns from Handbook to Title")
 	click(game.TITLE_START.get_center())

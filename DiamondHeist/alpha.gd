@@ -153,14 +153,6 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		if event.keycode == KEY_ESCAPE:
 			close_handbook()
 		return
-	if state == "title":
-		match event.keycode:
-			KEY_F1:
-				show_handbook()
-				return
-			KEY_Q:
-				get_tree().quit()
-				return
 	if event.keycode == KEY_ESCAPE:
 		match state:
 			"playing":
@@ -354,7 +346,7 @@ func draw_title_screen() -> void:
 	draw_pause_button(TITLE_START, "Start Game", GOLD)
 	draw_pause_button(TITLE_HANDBOOK, "Thief's Handbook", Color("243850"))
 	draw_pause_button(TITLE_EXIT, "Exit Game", Color("243850"))
-	label_at("Enter  Start      F1  Handbook      Q  Exit", Vector2(56, 637), 17, Color.WHITE)
+	label_at("Enter / Space / R  Start", Vector2(56, 637), 17, Color.WHITE)
 
 func draw_handbook() -> void:
 	draw_rect(Rect2(32, 32, 1136, 776), SCREEN_PANEL)

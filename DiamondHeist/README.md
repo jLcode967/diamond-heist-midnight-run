@@ -52,7 +52,7 @@ folder's `project.godot`, and press **F5**. The project starts `main.tscn`.
 
 | Screen | Controls |
 | --- | --- |
-| Title | Enter, Space, R, or Start Game begins a run. F1 or Thief's Handbook opens Help. Q or Exit Game closes the app. |
+| Title | Enter, Space, R, or Start Game begins a run. Click Thief's Handbook for Help or Exit Game to close the app. |
 | Thief's Handbook | Return to Title or Esc returns to the Title screen. |
 | Won / Lost | Enter, Space, R, or left-click restarts. Esc returns to Title. |
 | Playing | WASD / arrows move, hold Shift to sprint, E acquires or delivers, R restarts, Esc pauses |
