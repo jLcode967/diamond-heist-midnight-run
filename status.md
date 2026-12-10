@@ -1,4 +1,17 @@
-# Diamond Heist — Midnight Run: Alpha implementation status
+# Diamond Heist — Midnight Run: implementation status
+
+## December 11 final delivery
+
+The active Godot source is `DiamondHeist/project.godot` on `final-delivery`.
+It incorporates the demonstrated pause flow and continuous alarm. The approved
+release adds confirmation before pause-menu restart, a new title presentation,
+one visual design for the 21 existing buildings, and simpler sanctuary and
+hideout labels. The current Windows launcher is retained.
+
+The Windows x86-64 game was exported from source commit `2d00834` to
+`Diamond Heist-Final`, beside the repository. The December 1 executable is
+retained in `Diamond Heist-Beta`. The Handbook and Exit Game option are
+prepared on a local review branch pending formal sponsor approval.
 
 ## November 27, 2026 — Functional Demonstration
 

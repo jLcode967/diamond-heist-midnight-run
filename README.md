@@ -4,11 +4,10 @@ A single-player isometric heist game by **DJGames**, built in Godot 4 for
 Windows. Steal the diamond, evade police, and reach the hideout before the
 150-second escape timer expires.
 
-The December 1 demonstration candidate includes bank and sanctuary recovery,
-four cycling laser segments, a continuous extraction alarm, and the accepted
-police pursuit. Formal pause approval is pending. The provisional Esc menu
-is available on local `beta-development` for testing.
-The December 1 demonstration and December 11 delivery are planned milestones.
+The December 11 delivery includes the approved Esc pause menu and the
+continuous extraction alarm from the December 1 demonstration. The final
+Windows x86-64 ZIP is in the sibling `Diamond Heist-Final` directory on the
+DJGames workstation. Extract it and double-click `Diamond Heist - Midnight Run.exe`.
 
 ## Play
 
@@ -30,6 +29,7 @@ press **F5**. The repository does not bundle or install the engine.
 | Hold Shift | Sprint |
 | E | Acquire the diamond or deliver it |
 | R | Restart during play |
+| Esc | Pause, resume, or cancel a pause confirmation. Returns to Title from Won/Lost. |
 | M, N, V | Master mute, music, and sound effects toggles |
 | Enter, Space, R, or left-click | Start from Title or restart from Won/Lost |
 
