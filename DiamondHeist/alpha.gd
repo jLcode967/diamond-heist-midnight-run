@@ -17,6 +17,9 @@ const LASER_CONTACT_DISTANCE := 0.3
 const SCREEN_PANEL := Color("101b30")
 const TITLE_CHASE := preload("res://title_chase.png")
 const TITLE_START := Rect2(56, 408, 324, 58)
+const TITLE_HANDBOOK := Rect2(56, 482, 324, 52)
+const TITLE_EXIT := Rect2(56, 550, 324, 52)
+const HANDBOOK_BACK := Rect2(56, 730, 304, 54)
 const CITY_BUILDING_HEIGHT := 39.0
 const PAUSE_RESUME := Rect2(430, 333, 340, 50)
 const PAUSE_RESTART := Rect2(430, 395, 340, 50)
@@ -109,8 +112,8 @@ func apply_damage(cause: String) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		var point: Vector2 = get_global_transform_with_canvas().affine_inverse() * event.position
 		if state == "paused":
-			var point: Vector2 = get_global_transform_with_canvas().affine_inverse() * event.position
 			if not pause_confirmation.is_empty():
 				if PAUSE_RESUME.has_point(point):
 					pause_confirmation = ""
@@ -128,12 +131,34 @@ func _unhandled_input(event: InputEvent) -> void:
 			elif PAUSE_TITLE.has_point(point):
 				pause_confirmation = "title"
 				queue_redraw()
-		elif state in ["title", "won", "lost"]:
+		elif state == "title":
+			if TITLE_HANDBOOK.has_point(point):
+				show_handbook()
+			elif TITLE_EXIT.has_point(point):
+				get_tree().quit()
+			else:
+				reset_game()
+		elif state == "handbook":
+			if HANDBOOK_BACK.has_point(point):
+				close_handbook()
+		elif state in ["won", "lost"]:
 			reset_game()
 
 func _unhandled_key_input(event: InputEvent) -> void:
 	if not event is InputEventKey or not event.pressed or event.echo:
 		return
+	if state == "handbook":
+		if event.keycode == KEY_ESCAPE:
+			close_handbook()
+		return
+	if state == "title":
+		match event.keycode:
+			KEY_F1:
+				show_handbook()
+				return
+			KEY_Q:
+				get_tree().quit()
+				return
 	if event.keycode == KEY_ESCAPE:
 		match state:
 			"playing":
@@ -169,6 +194,14 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			functional_audio.effects_enabled = not functional_audio.effects_enabled
 			functional_audio.apply_preferences()
 			queue_redraw()
+
+func show_handbook() -> void:
+	state = "handbook"
+	queue_redraw()
+
+func close_handbook() -> void:
+	state = "title"
+	queue_redraw()
 
 func set_pause(paused: bool) -> void:
 	state = "paused" if paused else "playing"
@@ -317,14 +350,57 @@ func draw_title_screen() -> void:
 	label_at("HEIST", Vector2(54, 299), 62, Color.WHITE)
 	label_at("MIDNIGHT RUN", Vector2(57, 337), 24, CYAN)
 	draw_pause_button(TITLE_START, "Start Game", GOLD)
-	label_at("Enter / Space / R or click to start", Vector2(56, 491), 17, Color.WHITE)
-	draw_rect(Rect2(42, 521, 380, 205), Color("101b30ec"))
-	label_at("Steal the diamond and reach the Hideout.", Vector2(56, 550), 17, Color.WHITE)
-	label_at("%d lives  /  %d seconds after pickup" % [STARTING_LIVES, int(ESCAPE_SECONDS)],
-		Vector2(56, 579), 16, GOLD)
-	label_at("WASD / Arrows  Move     Shift  Sprint", Vector2(56, 615), 16, Color.WHITE)
-	label_at("E  Acquire / deliver     R  Restart     Esc  Pause", Vector2(56, 642), 16, Color.WHITE)
-	label_at("M  Mute     N  Music     V  Sound effects", Vector2(56, 690), 16, CYAN)
+	draw_pause_button(TITLE_HANDBOOK, "Thief's Handbook", Color("243850"))
+	draw_pause_button(TITLE_EXIT, "Exit Game", Color("243850"))
+	label_at("Enter  Start      F1  Handbook      Q  Exit", Vector2(56, 637), 17, Color.WHITE)
+
+func draw_handbook() -> void:
+	draw_rect(Rect2(32, 32, 1136, 776), SCREEN_PANEL)
+	label_at("Thief's Handbook", Vector2(56, 105), 52, Color.WHITE)
+	var left_sections := [
+		["THE HEIST", [
+			"Reach the northern Bank and press E to take the diamond.",
+			"Once you take it, you have 150 seconds to escape.",
+			"Reach the southern Hideout and press E to deliver it."]],
+		["MOVEMENT AND PURSUIT", [
+			"Move with WASD or the Arrow Keys. Hold Shift to sprint.",
+			"Three officers coordinate their pursuit after pickup.",
+			"Police contact or a live laser costs one of your three lives.",
+			"Solid red laser gates are live. Dashed gates are safe."]],
+		["SANCTUARY AND RESPAWNING", [
+			"Enter the green Sanctuary to activate the checkpoint.",
+			"Police cannot enter. The escape timer keeps running.",
+			"Respawn at the Bank until the checkpoint is active,",
+			"then respawn at the Sanctuary. You keep the diamond",
+			"and have three seconds of protection after a respawn."]],
+	]
+	var right_sections := [
+		["PAUSE AND RESTART", [
+			"Press Esc during a run to pause the city and timer.",
+			"Press Esc again or choose Resume Game to continue.",
+			"Restart Game and Return to Title ask for confirmation.",
+			"During play, R starts a fresh run immediately."]],
+		["AUDIO", [
+			"M toggles master mute. N toggles background music.",
+			"V toggles effects, including the pursuit alarm.",
+			"The alarm plays throughout active extraction."]],
+		["VICTORY AND DEFEAT", [
+			"Deliver the diamond before time expires to win.",
+			"The run ends when you run out of time or lives."]],
+	]
+	draw_handbook_column(56, left_sections)
+	draw_handbook_column(632, right_sections)
+	draw_pause_button(HANDBOOK_BACK, "Back to Title (Esc)", GOLD)
+
+func draw_handbook_column(x: float, sections: Array) -> void:
+	var y := 168.0
+	for section in sections:
+		label_at(section[0], Vector2(x, y), 22, CYAN)
+		y += 35.0
+		for line in section[1]:
+			label_at(line, Vector2(x, y), 18, Color.WHITE)
+			y += 29.0
+		y += 37.0
 
 func draw_city_building(block: Rect2) -> void:
 	var front_left := block.position + Vector2(0, block.size.y)
@@ -383,6 +459,9 @@ func _draw() -> void:
 	draw_rect(Rect2(0, 0, 1200, 840), Color("080f20"))
 	if state == "title":
 		draw_title_screen()
+		return
+	if state == "handbook":
+		draw_handbook()
 		return
 	for x in SIZE:
 		for y in SIZE:

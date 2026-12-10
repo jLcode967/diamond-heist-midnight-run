@@ -47,7 +47,8 @@ folder's `project.godot`, and press **F5**. The project starts `main.tscn`.
 
 | Screen | Controls |
 | --- | --- |
-| Title | Enter, Space, R, or left-click anywhere starts a new game |
+| Title | Enter, Space, R, or Start Game begins a run. F1 or Thief's Handbook opens Help. Q or Exit Game closes the app. |
+| Thief's Handbook | Back to Title or Esc returns to the Title screen. |
 | Won / Lost | Enter, Space, R, or left-click restarts. Esc returns to Title. |
 | Playing | WASD / arrows move, hold Shift to sprint, E acquires or delivers, R restarts, Esc pauses |
 | Paused | Esc or Resume Game continues. Restart Game and Return to Title each ask for confirmation. Esc or Cancel closes the confirmation. |
@@ -76,7 +77,7 @@ and protection, and selects another valid starting position.
 Enter, Space and clicks do not restart during gameplay; use R. Title and end
 screens freeze gameplay until a start/restart input is pressed.
 
-The Title screen shows the objective, controls, and escape rules before a run
+The Thief's Handbook shows the objective, controls, and escape rules before a run
 begins. BUSTED explains whether the police took the last life or time expired.
 
 Four fixed security laser gates cycle once extraction begins. Dashed gates

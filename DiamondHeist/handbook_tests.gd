@@ -1,0 +1,71 @@
+extends SceneTree
+
+var failures := 0
+var assertions := 0
+
+func _initialize() -> void:
+	call_deferred("run")
+
+func check(condition: bool, description: String) -> void:
+	assertions += 1
+	print(("PASS: " if condition else "FAIL: ") + description)
+	if not condition:
+		failures += 1
+
+func click(point: Vector2) -> void:
+	var event := InputEventMouseButton.new()
+	event.button_index = MOUSE_BUTTON_LEFT
+	event.pressed = true
+	event.position = point
+	root.push_input(event, true)
+
+func key(code: Key) -> void:
+	var event := InputEventKey.new()
+	event.keycode = code
+	event.pressed = true
+	root.push_input(event, true)
+
+func run() -> void:
+	root.size = Vector2i(1200, 840)
+	var game: Node = load("res://main.tscn").instantiate()
+	root.add_child(game)
+	game.set_process(false)
+	var args := OS.get_cmdline_user_args()
+	if "--exit-button" in args or "--exit-key" in args:
+		if "--exit-button" in args:
+			click(game.TITLE_EXIT.get_center())
+		else:
+			key(KEY_Q)
+		# A working exit quits this process before the timer fires.
+		await create_timer(0.4).timeout
+		printerr("FAIL: Exit did not close the application")
+		quit(9)
+		return
+	check(game.state == "title", "Starts on the Title screen")
+	click(game.TITLE_HANDBOOK.get_center())
+	check(game.state == "handbook", "Title button opens Thief's Handbook")
+	key(KEY_R)
+	key(KEY_ENTER)
+	game._process(4.0)
+	check(game.state == "handbook" and game.remaining == 150.0 and game.initial_spawn == Vector2.ZERO,
+		"Start and restart keys do not begin a game from the Handbook")
+	if args.size() == 1:
+		game.queue_redraw()
+		await RenderingServer.frame_post_draw
+		check(root.get_texture().get_image().save_png(args[0]) == OK, "Handbook render saved")
+	click(game.HANDBOOK_BACK.get_center())
+	check(game.state == "title", "Back button returns to Title")
+	key(KEY_F1)
+	check(game.state == "handbook", "F1 opens Thief's Handbook")
+	key(KEY_ESCAPE)
+	check(game.state == "title", "Esc returns from Handbook to Title")
+	click(game.TITLE_START.get_center())
+	check(game.state == "playing", "Start Game still begins a run")
+	key(KEY_F1)
+	check(game.state == "playing", "Handbook access stays on the Title screen")
+	key(KEY_ESCAPE)
+	check(game.state == "paused", "Esc still opens the pause menu during a run")
+	game.queue_free()
+	await process_frame
+	print("HANDBOOK RESULT: %d failures / %d assertions" % [failures, assertions])
+	quit(0 if failures == 0 else 1)
