@@ -1,5 +1,19 @@
 # Diamond Heist prompt and workflow log
 
+## December 10, 2026 · integrate CR #2 into the local review candidate
+
+At the user's direction, based the local delivery candidate on the existing
+`cr2-handbook-pending` implementation at `4f2250f`. Retained the compact
+confirmations and gameplay HUD from the approved `0f28630` build. Updated
+the Handbook's Return to Title label and instructions for lasers and
+confirmation cancellation. Verified that opening the Handbook or exiting
+from Title never starts a run.
+
+Archived `94cf46d` for the Windows export. Passed 625 source and 399
+embedded-package assertions and verified extracted startup, graphical
+captures, and both exit paths. Preserved the prior approved package.
+CR #2 still awaits formal sponsor approval.
+
 ## December 10, 2026 · final implementation and verification
 
 The user requested the scope-authorized final build for December 11. Compared

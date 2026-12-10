@@ -1,5 +1,18 @@
 # Diamond Heist — Midnight Run: implementation status
 
+## December 10, 2026 — local CR #2 candidate
+
+`final-delivery-candidate` includes the Thief's Handbook and Exit Game
+suggested by sponsors at the December 1 Beta Demonstration. Formal sponsor
+approval remains pending. The Windows x86-64 candidate was exported from
+`94cf46d` to `Diamond Heist-Final/CR2 Review Candidate`. The approved
+`0f28630` build remains in `Diamond Heist-Final/Corrected Approved Build`.
+
+The candidate passed 625 source and 399 embedded-package assertions, with
+zero failures. Scripted graphics checks covered the Title, Handbook, Pause,
+and both compact confirmation dialogs. The extracted executable passed
+headless and graphical startup. The candidate remains local.
+
 ## December 11 final delivery
 
 The active Godot source is `DiamondHeist/project.godot` on `final-delivery`.
