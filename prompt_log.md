@@ -1,5 +1,20 @@
 # Diamond Heist prompt and workflow log
 
+## December 10, 2026 · final implementation and verification
+
+The user requested the scope-authorized final build for December 11. Compared
+the canonical and duplicate Godot projects, the recorded launcher and alarm
+commits, and the December 1 executable. The executable matched the existing
+export of pause commit `0d1f177` byte for byte. Integrated its gameplay and
+tests on top of the corrected launcher at `cb899d3`, extended the pause dialog
+to confirm restart, and kept the Handbook and Exit Game request local.
+
+Updated the title artwork, shared building rendering, and location labels.
+Preserved city geometry and benchmarked the result through 612 source and 386
+embedded-pack assertions with zero failures. The separate Windows release
+was exported from `2d00834`; the deployment evidence accompanies the final
+package. Formal management documents remain with the team.
+
 ## November 4–5, 2026: inventory and planning
 
 - User requested an inventory of game elements, hazards, audio and UI for the

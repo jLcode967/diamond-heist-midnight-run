@@ -31,6 +31,8 @@ $env:DIAMOND_HEIST_GODOT = 'C:\Tools\Godot 4 (Windows)\Godot.exe'
 & 'C:\Projects\diamond-heist-midnight-run-main\DiamondHeist\Play.cmd'
 ```
 
+On the first launch, the launcher imports the artwork and audio before starting the game.
+
 The launcher uses the location of `Play.cmd` to find the game, so the current
 directory can be anywhere. The standalone Windows x86-64 build includes Godot.
 On the course workstation, extract the final ZIP from the sibling
