@@ -36,6 +36,11 @@ func run() -> void:
 			click(game.TITLE_EXIT.get_center())
 		else:
 			key(KEY_Q)
+		check(game.state == "title" and game.initial_spawn == Vector2.ZERO
+			and game.elapsed == 0.0 and game.cops.is_empty(), "Exit leaves the game session unstarted")
+		if failures > 0:
+			quit(1)
+			return
 		# A working exit quits this process before the timer fires.
 		await create_timer(0.4).timeout
 		printerr("FAIL: Exit did not close the application")
@@ -55,7 +60,8 @@ func run() -> void:
 		var title_file := args[0].get_base_dir().path_join("cr2-title.png")
 		check(root.get_texture().get_image().save_png(title_file) == OK, "Title render saved")
 	click(game.TITLE_HANDBOOK.get_center())
-	check(game.state == "handbook", "Title button opens Thief's Handbook")
+	check(game.state == "handbook" and game.initial_spawn == Vector2.ZERO
+		and game.cops.is_empty(), "Handbook button opens Help without starting a game")
 	key(KEY_R)
 	key(KEY_ENTER)
 	game._process(4.0)
@@ -66,7 +72,7 @@ func run() -> void:
 		await RenderingServer.frame_post_draw
 		check(root.get_texture().get_image().save_png(args[0]) == OK, "Handbook render saved")
 	click(game.HANDBOOK_BACK.get_center())
-	check(game.state == "title", "Back button returns to Title")
+	check(game.state == "title", "Return to Title button returns to Title")
 	key(KEY_F1)
 	check(game.state == "handbook", "F1 opens Thief's Handbook")
 	key(KEY_ESCAPE)

@@ -368,7 +368,8 @@ func draw_handbook() -> void:
 			"Move with WASD or the Arrow Keys. Hold Shift to sprint.",
 			"Three officers coordinate their pursuit after pickup.",
 			"Police contact or a live laser costs one of your three lives.",
-			"Solid red laser gates are live. Dashed gates are safe."]],
+			"Four laser gates cycle once extraction starts.",
+			"Solid red gates are live. Dashed gates are safe."]],
 		["SANCTUARY AND RESPAWNING", [
 			"Enter the green Sanctuary to activate the checkpoint.",
 			"Police cannot enter. The escape timer keeps running.",
@@ -381,6 +382,7 @@ func draw_handbook() -> void:
 			"Press Esc during a run to pause the city and timer.",
 			"Press Esc again or choose Resume Game to continue.",
 			"Restart Game and Return to Title ask for confirmation.",
+			"Cancel or Esc keeps the run paused.",
 			"During play, R starts a fresh run immediately."]],
 		["AUDIO", [
 			"M toggles master mute. N toggles background music.",
@@ -392,7 +394,7 @@ func draw_handbook() -> void:
 	]
 	draw_handbook_column(56, left_sections)
 	draw_handbook_column(632, right_sections)
-	draw_pause_button(HANDBOOK_BACK, "Back to Title (Esc)", GOLD)
+	draw_pause_button(HANDBOOK_BACK, "Return to Title (Esc)", GOLD)
 
 func draw_handbook_column(x: float, sections: Array) -> void:
 	var y := 168.0

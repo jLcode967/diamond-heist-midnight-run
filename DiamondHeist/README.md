@@ -2,8 +2,9 @@
 
 DJGames • Godot 4 • Windows PC
 
-Play the final game from this `DiamondHeist/` source directory or open the
-standalone Windows executable. The [Beta report](BETA_REPORT.md) records the
+This local delivery candidate includes CR #2 for review. The Thief's Handbook
+and Exit Game were suggested during the December 1 Beta Demonstration and await
+formal sponsor approval. The [Beta report](BETA_REPORT.md) records the
 demonstration baseline.
 
 ## Windows launch
@@ -35,8 +36,10 @@ On the first launch, the launcher imports the artwork and audio before starting 
 
 The launcher uses the location of `Play.cmd` to find the game, so the current
 directory can be anywhere. The standalone Windows x86-64 build includes Godot.
-On the course workstation, extract the final ZIP from the sibling
-`Diamond Heist-Final` folder and double-click `Diamond Heist - Midnight Run.exe`.
+On the course workstation, extract the candidate ZIP from
+`Diamond Heist-Final/CR2 Review Candidate` and double-click
+`Diamond Heist - Midnight Run.exe`. The preceding approved build is in
+`Diamond Heist-Final/Corrected Approved Build`.
 To rebuild, copy [the export preset](deployment/export_presets.cfg) to
 `export_presets.cfg` inside a clean archive of this Godot project. Import the
 project in Godot 4.7.2 with the matching Windows release templates, then export
@@ -50,11 +53,11 @@ folder's `project.godot`, and press **F5**. The project starts `main.tscn`.
 | Screen | Controls |
 | --- | --- |
 | Title | Enter, Space, R, or Start Game begins a run. F1 or Thief's Handbook opens Help. Q or Exit Game closes the app. |
-| Thief's Handbook | Back to Title or Esc returns to the Title screen. |
+| Thief's Handbook | Return to Title or Esc returns to the Title screen. |
 | Won / Lost | Enter, Space, R, or left-click restarts. Esc returns to Title. |
 | Playing | WASD / arrows move, hold Shift to sprint, E acquires or delivers, R restarts, Esc pauses |
 | Paused | Esc or Resume Game continues. Restart Game and Return to Title each ask for confirmation. Esc or Cancel closes the confirmation. |
-| Outside pause | M toggles master mute, N toggles music, V toggles effects |
+| Title / Playing / Won / Lost | M toggles master mute, N toggles music, V toggles effects |
 
 Each start or restart selects one of eight fixed street positions. Repeats are
 allowed. The city, buildings, northern bank and southern hideout remain fixed.
