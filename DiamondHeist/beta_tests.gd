@@ -331,6 +331,8 @@ func test_pause(game: Node) -> void:
 	check(game.state == "paused" and game.pause_confirmation.is_empty(), "Cancel button returns to the pause menu")
 	click_pause(game, game.PAUSE_RESTART.get_center())
 	click_pause(game, game.PAUSE_RESTART.get_center(), MOUSE_BUTTON_LEFT, true)
+	for code in [KEY_R, KEY_ENTER, KEY_SPACE, KEY_E, KEY_M, KEY_N, KEY_V]:
+		send_key(code)
 	game._process(8.0)
 	check(game.state == "paused" and game.pause_confirmation == "restart"
 		and pause_snapshot(game) == before, "Restart confirmation keeps the run frozen and ignores a double-click")
@@ -348,6 +350,8 @@ func test_pause(game: Node) -> void:
 	acquire(game)
 	send_key(KEY_ESCAPE)
 	click_pause(game, game.PAUSE_TITLE.get_center())
+	for code in [KEY_R, KEY_ENTER, KEY_SPACE, KEY_E, KEY_M, KEY_N, KEY_V]:
+		send_key(code)
 	game._process(8.0)
 	check(game.state == "paused" and game.remaining == 150.0,
 		"Return-to-title confirmation keeps the extraction timer suspended")

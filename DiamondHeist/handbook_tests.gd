@@ -56,11 +56,15 @@ func run() -> void:
 		await RenderingServer.frame_post_draw
 		var title_file := args[0].get_base_dir().path_join("cr2-title.png")
 		check(root.get_texture().get_image().save_png(title_file) == OK, "Title render saved")
+	for point in [Vector2(10, 10), Vector2(200, 210), Vector2(920, 420), Vector2(205, 473)]:
+		click(point)
+		check(game.state == "title" and game.initial_spawn == Vector2.ZERO,
+			"Click outside Title buttons leaves the session unstarted")
 	click(game.TITLE_HANDBOOK.get_center())
 	check(game.state == "handbook" and game.initial_spawn == Vector2.ZERO
 		and game.cops.is_empty(), "Handbook button opens Help without starting a game")
-	key(KEY_R)
-	key(KEY_ENTER)
+	for code in [KEY_R, KEY_ENTER, KEY_SPACE, KEY_E, KEY_M, KEY_N, KEY_V]:
+		key(code)
 	game._process(4.0)
 	check(game.state == "handbook" and game.remaining == 150.0 and game.initial_spawn == Vector2.ZERO,
 		"Start and restart keys do not begin a game from the Handbook")

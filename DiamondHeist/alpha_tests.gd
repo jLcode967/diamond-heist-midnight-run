@@ -210,7 +210,7 @@ func test_screen_inputs(game) -> void:
 			check(game.state == screen and game.remaining == 12.0, "%s ignores releases, echo, E and right click" % screen)
 			if code == MOUSE_BUTTON_LEFT:
 				mouse.button_index = MOUSE_BUTTON_LEFT
-				mouse.position = Vector2(10, 10)
+				mouse.position = game.TITLE_START.get_center() if screen == "title" else Vector2(10, 10)
 				root.push_input(mouse, true)
 			else:
 				var event := InputEventKey.new()
