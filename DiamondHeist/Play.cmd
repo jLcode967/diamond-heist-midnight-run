@@ -53,8 +53,29 @@ if "%~1"=="" pause
 exit /b 1
 
 :launch
+call :assets_ready
+if not errorlevel 1 goto play
+echo Preparing Diamond Heist assets for first launch...
+start "" /wait /D "%project_dir%" "%godot_engine%" --headless --editor --import --path "%project_dir%"
+if errorlevel 1 goto import_failed
+call :assets_ready
+if errorlevel 1 goto import_failed
+
+:play
 start "" /D "%project_dir%" "%godot_engine%" --path "%project_dir%" %*
 exit /b %errorlevel%
+
+:assets_ready
+if not exist "%project_dir%\.godot\imported\title_chase.png-*.ctex" exit /b 1
+if not exist "%project_dir%\.godot\imported\midnight_theme.wav-*.sample" exit /b 1
+if not exist "%project_dir%\.godot\imported\pursuit_layer.wav-*.sample" exit /b 1
+exit /b 0
+
+:import_failed
+echo Godot could not import the game assets.
+echo Open "%project_dir%\project.godot" in Godot 4.7.2 and allow the import to finish.
+if "%~1"=="" pause
+exit /b 1
 
 :try_godot_root
 set "engine_dir=%search_dir%"
