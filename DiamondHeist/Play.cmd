@@ -11,12 +11,22 @@ if defined DIAMOND_HEIST_GODOT (
     echo DIAMOND_HEIST_GODOT does not point to an existing .exe. Searching other locations.
 )
 
-rem Search relative to this file, including versioned Godot folders nearby.
-for %%D in ("%~dp0." "%~dp0.." "%~dp0..\.." "%~dp0..\..\.." "%~dp0..\tools") do (
-    set "search_dir=%%~fD"
-    call :try_godot_root
-    if defined godot_engine goto launch
-)
+rem Walk ancestors of the project so an extra ZIP extraction folder cannot
+rem hide the shared Godot installation. The caller's directory is irrelevant.
+set "search_dir=%project_dir%"
+call :try_project_ancestors
+if defined godot_engine goto launch
+for %%D in ("%~dp0..\tools") do set "search_dir=%%~fD"
+call :try_project_ancestors
+call :try_godot_root
+if defined godot_engine exit /b
+for %%D in ("%search_dir%\..") do set "parent_dir=%%~fD"
+if /i "%parent_dir%"=="%search_dir%" exit /b
+set "search_dir=%parent_dir%"
+goto try_project_ancestors
+
+:try_godot_root
+if defined godot_engine goto launch
 
 rem Look in PATH only. Do not search the caller's current directory.
 for %%N in (godot4.exe godot.exe) do (
@@ -27,18 +37,42 @@ for %%N in (godot4.exe godot.exe) do (
 
 if defined ProgramFiles (
     set "search_dir=%ProgramFiles%\Godot"
-    call :try_godot_root
+    call :try_project_ancestors
+call :try_godot_root
+if defined godot_engine exit /b
+for %%D in ("%search_dir%\..") do set "parent_dir=%%~fD"
+if /i "%parent_dir%"=="%search_dir%" exit /b
+set "search_dir=%parent_dir%"
+goto try_project_ancestors
+
+:try_godot_root
     if defined godot_engine goto launch
 )
 if not "%ProgramFiles(x86)%"=="" (
     set "search_dir=%ProgramFiles(x86)%\Godot"
-    call :try_godot_root
+    call :try_project_ancestors
+call :try_godot_root
+if defined godot_engine exit /b
+for %%D in ("%search_dir%\..") do set "parent_dir=%%~fD"
+if /i "%parent_dir%"=="%search_dir%" exit /b
+set "search_dir=%parent_dir%"
+goto try_project_ancestors
+
+:try_godot_root
     if defined godot_engine goto launch
 )
 if defined LOCALAPPDATA (
     for %%D in ("%LOCALAPPDATA%\Programs\Godot" "%LOCALAPPDATA%\Godot" "%LOCALAPPDATA%\Microsoft\WinGet\Links") do (
         set "search_dir=%%~fD"
-        call :try_godot_root
+        call :try_project_ancestors
+call :try_godot_root
+if defined godot_engine exit /b
+for %%D in ("%search_dir%\..") do set "parent_dir=%%~fD"
+if /i "%parent_dir%"=="%search_dir%" exit /b
+set "search_dir=%parent_dir%"
+goto try_project_ancestors
+
+:try_godot_root
         if defined godot_engine goto launch
     )
 )
@@ -76,6 +110,14 @@ echo Godot could not import the game assets.
 echo Open "%project_dir%\project.godot" in Godot 4.7.2 and allow the import to finish.
 if "%~1"=="" pause
 exit /b 1
+
+:try_project_ancestors
+call :try_godot_root
+if defined godot_engine exit /b
+for %%D in ("%search_dir%\..") do set "parent_dir=%%~fD"
+if /i "%parent_dir%"=="%search_dir%" exit /b
+set "search_dir=%parent_dir%"
+goto try_project_ancestors
 
 :try_godot_root
 set "engine_dir=%search_dir%"
