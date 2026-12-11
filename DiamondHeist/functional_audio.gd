@@ -10,6 +10,7 @@ var gameplay_paused := false
 const EVENT_CUES := ["diamond", "checkpoint", "damage"]
 const MUSIC_FILES := ["res://audio/midnight_theme.wav", "res://audio/pursuit_layer.wav"]
 var cue_voices: Dictionary = {}
+const IDLE_THEME_DB := -18.0
 var music_voices: Array[AudioStreamPlayer] = []
 var master_muted := false
 var music_enabled := false
@@ -53,7 +54,7 @@ func _ready() -> void:
 		else:
 			push_error("Unable to load music stem: " + path)
 		voice.stream = sample
-		voice.volume_db = -60.0
+		voice.volume_db = IDLE_THEME_DB if music_voices.is_empty() else -60.0
 		add_child(voice)
 		music_voices.append(voice)
 
@@ -192,7 +193,7 @@ func audio_status() -> String:
 func update_music(delta: float, chasing: bool, outcome_screen: bool) -> void:
 	if not music_audible():
 		return
-	var theme_target := -23.0 if outcome_screen else (-16.0 if chasing else -18.0)
+	var theme_target := -23.0 if outcome_screen else (-16.0 if chasing else IDLE_THEME_DB)
 	var pursuit_target := -20.0 if chasing else -60.0
 	music_voices[0].volume_db = move_toward(music_voices[0].volume_db, theme_target, 24.0 * delta)
 	music_voices[1].volume_db = move_toward(music_voices[1].volume_db, pursuit_target, 32.0 * delta)

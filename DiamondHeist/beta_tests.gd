@@ -21,6 +21,7 @@ func run() -> void:
 	var game: Node = load("res://main.tscn").instantiate()
 	root.add_child(game)
 	game.set_process(false)
+	test_title_music(game)
 	test_pursuit(game)
 	test_coordination(game)
 	test_effective_pursuit(game)
@@ -38,6 +39,61 @@ func run() -> void:
 	await process_frame
 	print("BETA RESULT: %d failures / %d assertions" % [failures, assertions])
 	quit(0 if failures == 0 else 1)
+
+func test_title_music(game: Node) -> void:
+	var audio: Node = game.functional_audio
+	var theme: AudioStreamPlayer = audio.music_voices[0]
+	var layer: AudioStreamPlayer = audio.music_voices[1]
+	check(game.state == "title" and not audio.master_muted and not audio.music_enabled
+		and audio.effects_enabled and not theme.playing and not layer.playing,
+		"Fresh Title retains the default audio preferences")
+	send_key(KEY_N)
+	check(game.state == "title" and theme.playing and not theme.stream_paused
+		and theme.volume_db == -18.0 and layer.volume_db == -60.0,
+		"First Title N starts the theme at its idle mix before any process tick")
+	send_key(KEY_V)
+	check(theme.playing and not theme.stream_paused and not audio.effects_audible(),
+		"Title V disables effects independently of music")
+	send_key(KEY_M)
+	check(theme.stream_paused and not audio.music_audible(), "Title M pauses music")
+	send_key(KEY_M)
+	check(not theme.stream_paused and audio.music_audible(), "Title M restores enabled music")
+	send_key(KEY_N)
+	check(theme.stream_paused and not audio.music_audible(), "Title N turns music off")
+	send_key(KEY_N)
+	click_pause(game, game.TITLE_HANDBOOK.get_center())
+	send_key(KEY_N)
+	check(game.state == "handbook" and theme.playing and not theme.stream_paused,
+		"Handbook retains music and ignores gameplay audio shortcuts")
+	send_key(KEY_ESCAPE)
+	send_key(KEY_ENTER)
+	send_key(KEY_ESCAPE)
+	check(game.state == "paused" and theme.stream_paused, "Pause suspends enabled music")
+	send_key(KEY_ESCAPE)
+	check(game.state == "playing" and not theme.stream_paused, "Resume restores music")
+	acquire(game)
+	game.player = game.HOME
+	game.interact()
+	game._process(1.0)
+	check(game.state == "won" and not theme.stream_paused and theme.volume_db == -23.0,
+		"Victory retains the existing outcome music mix")
+	send_key(KEY_ESCAPE)
+	game._process(1.0)
+	check(game.state == "title" and theme.volume_db == -18.0 and not theme.stream_paused,
+		"Returning to Title restores the idle mix with preferences retained")
+	send_key(KEY_ENTER)
+	game.lose_game("Audio regression fixture")
+	game._process(1.0)
+	check(game.state == "lost" and not theme.stream_paused and theme.volume_db == -23.0,
+		"Defeat retains the existing outcome music mix")
+	send_key(KEY_R)
+	check(game.state == "playing" and audio.music_enabled and not audio.effects_enabled
+		and not theme.stream_paused, "Restart retains independent Title audio preferences")
+	send_key(KEY_N)
+	send_key(KEY_V)
+	game.return_to_title()
+	for voice in audio.music_voices:
+		voice.stop()
 
 func test_lasers(game: Node) -> void:
 	game.reset_game()
