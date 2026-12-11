@@ -1,52 +1,33 @@
 # Diamond Heist — Midnight Run
 
-A single-player isometric heist game by **DJGames**, built in Godot 4 for
-Windows. Steal the diamond, evade police, and reach the hideout before the
-150-second escape timer expires.
+DJGames' Windows game is complete. Change Requests #1 and #2 were approved
+for the December 11, 2026 handover.
 
-The December 11 delivery includes the approved Esc pause menu and the
-continuous extraction alarm from the December 1 demonstration. The final
-Windows x86-64 ZIP is in the sibling `Diamond Heist-Final` directory on the
-DJGames workstation. Extract it and double-click `Diamond Heist - Midnight Run.exe`.
+## Play on Windows
 
-## Play
+Download the Windows x86-64 ZIP from the [v1.0.0 release](https://github.com/jLcode967/diamond-heist-midnight-run/releases/tag/v1.0.0).
+Extract it and double-click **Diamond Heist - Midnight Run.exe**. It includes Godot.
+The release also provides an editable source ZIP and SHA-256 checksums.
 
-Extract the downloaded ZIP or clone the repository. On Windows, double-click
-[DiamondHeist/Play.cmd](DiamondHeist/Play.cmd) with a compatible Godot 4
-installation available. The launcher works from any current directory. It
-checks `DIAMOND_HEIST_GODOT`, nearby Godot folders, `godot4.exe` or
-`godot.exe` on PATH, and common Windows install locations.
+## Run the source
 
-If your engine is elsewhere, set `DIAMOND_HEIST_GODOT` to the full path
-of its executable. You can also import
-[DiamondHeist/project.godot](DiamondHeist/project.godot) in the Godot editor and
-press **F5**. The repository does not bundle or install the engine.
-[Detailed Windows setup](DiamondHeist/README.md#windows-launch)
+Use **Godot 4.7.2**. After cloning the repository or extracting the source ZIP,
+open the Godot project folder and run **Play.cmd**. The launcher locates an
+existing engine and imports game assets on first launch. The source folder must
+be writable. You can also import **project.godot** in the editor and press F5.
+In this repository those files are under [DiamondHeist](DiamondHeist/README.md).
 
-| Control | Action |
+## Controls
+
+| Key or menu | Action |
 | --- | --- |
-| WASD or arrow keys | Move |
-| Hold Shift | Sprint |
-| E | Acquire the diamond or deliver it |
-| R | Restart during play |
-| Esc | Pause, resume, or cancel a pause confirmation. Returns to Title from Won/Lost. |
-| M, N, V | Master mute, music, and sound effects toggles |
-| Enter, Space, R, or left-click | Start from Title or restart from Won/Lost |
+| Enter, Space, R, or Start Game | Start from Title |
+| WASD or arrows, Shift | Move and sprint |
+| E | Acquire or deliver the diamond |
+| R, Esc | Restart during play or open the Pause menu |
+| M, N, V | Toggle master audio, music, or effects. Music defaults to off. |
+| Thief's Handbook | Read the objective, controls, and gameplay guide |
 
-## Documentation
-
-The repository root contains the project overview, status, and prompt log.
-`DiamondHeist/` is the Godot project. It contains the active `main.tscn`,
-game scripts and audio, regression suites, historical `full_game.tscn` prototype,
-milestone reports, and verification evidence.
-
-- [Beta report](DiamondHeist/BETA_REPORT.md) covers scope, verification, and outstanding checks.
-
-- [Technical README](DiamondHeist/README.md) covers gameplay, test commands, and milestone tags.
-- [Functional Demonstration report](DiamondHeist/FUNCTIONAL_DEMO_REPORT.md) and [verified results](DiamondHeist/verification/consolidation/README.md) record implementation and testing.
-- [Alpha report](DiamondHeist/ALPHA_REPORT.md) and [prototype scope reference](DiamondHeist/PROTOTYPE_SCOPE_REFERENCE.md) document past builds.
-- [Development status](status.md) and [prompt log](prompt_log.md) record project history.
-
-On the DJGames workstation, historical ZIPs and backup records are in the
-local sibling folder `Diamond-Heist-Archives`. That folder is outside this
-Git repository. The links above point to files within the repository.
+The [asset credits](DiamondHeist/ASSET_CREDITS.md) identify the Title artwork tool.
+The source, technical records, and test scripts live in this repository.
+The Windows ZIP includes the Godot engine copyright and license notices.

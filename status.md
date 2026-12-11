@@ -1,5 +1,13 @@
 # Diamond Heist — Midnight Run: implementation status
 
+## December 11, 2026 · v1.0.0 handover
+
+The user confirmed approval of Change Requests #1 and #2 and authorized
+publication. Verified the feature-complete runtime at ea2b182 and
+prepared Windows and source ZIPs with updated handover instructions.
+The standalone executable was carried forward byte for byte. Earlier
+records below document the approval and build status at the time.
+
 ## December 10, 2026 — local CR #2 candidate
 
 `final-delivery-candidate` includes the Thief's Handbook and Exit Game

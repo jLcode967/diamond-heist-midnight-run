@@ -2,10 +2,7 @@
 
 DJGames • Godot 4 • Windows PC
 
-This local delivery candidate includes CR #2 for review. The Thief's Handbook
-and Exit Game were suggested during the December 1 Beta Demonstration and await
-formal sponsor approval. The [Beta report](BETA_REPORT.md) records the
-demonstration baseline.
+Both change requests are approved for v1.0.0. The [Beta report](BETA_REPORT.md) records the demonstration baseline.
 
 ## Windows launch
 
@@ -17,9 +14,7 @@ The launcher checks these locations in order.
 
 1. `DIAMOND_HEIST_GODOT` if it points to an existing executable. A stale
    setting falls through to the remaining locations.
-2. The project directory, up to three parent directories, and the repository's
-   `tools/` folder. Each location can contain an extracted `Godot*` directory.
-   For a portable setup, put your extracted Godot folder at the repository root.
+2. The project folder, its ancestors, and the nearby tools folder.
 3. `godot4.exe` or `godot.exe` on PATH.
 4. Godot folders under Program Files and Local AppData, including
    `Programs\Godot`, plus the local WinGet links directory.
@@ -36,10 +31,7 @@ On the first launch, the launcher imports the artwork and audio before starting 
 
 The launcher uses the location of `Play.cmd` to find the game, so the current
 directory can be anywhere. The standalone Windows x86-64 build includes Godot.
-On the course workstation, extract the candidate ZIP from
-`Diamond Heist-Final/CR2 Review Candidate` and double-click
-`Diamond Heist - Midnight Run.exe`. The preceding approved build is in
-`Diamond Heist-Final/Corrected Approved Build`.
+Download the final Windows ZIP from the [release page](https://github.com/jLcode967/diamond-heist-midnight-run/releases/tag/v1.0.0).
 To rebuild, copy [the export preset](deployment/export_presets.cfg) to
 `export_presets.cfg` inside a clean archive of this Godot project. Import the
 project in Godot 4.7.2 with the matching Windows release templates, then export
