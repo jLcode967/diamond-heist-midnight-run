@@ -31,6 +31,9 @@ var initial_spawn := Vector2.ZERO
 var functional_audio: Node
 var pursuit := preload("res://pursuit.gd").new()
 var pause_confirmation := ""
+const TITLE_AUDIO_NOTICE_SECONDS := 2.0
+var title_audio_notice := ""
+var title_audio_notice_remaining := 0.0
 
 func _ready() -> void:
 	build_city()
@@ -43,6 +46,7 @@ func build_city() -> void:
 	pursuit.build(self)
 
 func reset_game() -> void:
+	title_audio_notice_remaining = 0.0
 	pause_confirmation = ""
 	player = SPAWNS.pick_random()
 	initial_spawn = player
@@ -179,17 +183,26 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		KEY_M:
 			functional_audio.master_muted = not functional_audio.master_muted
 			functional_audio.apply_preferences()
+			show_title_audio_notice("Audio", not functional_audio.master_muted)
 			queue_redraw()
 		KEY_N:
 			functional_audio.music_enabled = not functional_audio.music_enabled
 			functional_audio.apply_preferences()
+			show_title_audio_notice("Music", functional_audio.music_enabled)
 			queue_redraw()
 		KEY_V:
 			functional_audio.effects_enabled = not functional_audio.effects_enabled
 			functional_audio.apply_preferences()
+			show_title_audio_notice("Sound Effects", functional_audio.effects_enabled)
 			queue_redraw()
 
+func show_title_audio_notice(setting: String, enabled: bool) -> void:
+	if state == "title":
+		title_audio_notice = "%s: %s" % [setting, "ON" if enabled else "OFF"]
+		title_audio_notice_remaining = TITLE_AUDIO_NOTICE_SECONDS
+
 func show_handbook() -> void:
+	title_audio_notice_remaining = 0.0
 	state = "handbook"
 	queue_redraw()
 
@@ -208,6 +221,9 @@ func return_to_title() -> void:
 	state = "title"
 
 func _process(delta: float) -> void:
+	if state == "title" and title_audio_notice_remaining > 0.0:
+		title_audio_notice_remaining = maxf(0.0, title_audio_notice_remaining - delta)
+		queue_redraw()
 	if state == "paused":
 		return
 	functional_audio.update_music(delta, state == "playing" and extraction_active and not in_safe_zone(player),
@@ -347,6 +363,10 @@ func draw_title_screen() -> void:
 	draw_pause_button(TITLE_HANDBOOK, "Thief's Handbook", Color("243850"))
 	draw_pause_button(TITLE_EXIT, "Exit Game", Color("243850"))
 	label_at("Press Enter, Space, or R to start.", Vector2(56, 637), 17, Color.WHITE)
+	if title_audio_notice_remaining > 0.0:
+		var opacity := minf(1.0, title_audio_notice_remaining / 0.35)
+		draw_rect(Rect2(950, 22, 224, 40), Color(SCREEN_PANEL, opacity))
+		label_at(title_audio_notice, Vector2(1062, 48), 18, Color(Color.WHITE, opacity), true)
 
 func draw_handbook() -> void:
 	draw_rect(Rect2(32, 32, 1136, 776), SCREEN_PANEL)

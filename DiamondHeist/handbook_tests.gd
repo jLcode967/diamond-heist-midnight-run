@@ -44,6 +44,29 @@ func run() -> void:
 		quit(9)
 		return
 	check(game.state == "title", "Starts on the Title screen")
+	var audio: Node = game.functional_audio
+	check(not audio.music_enabled and audio.effects_enabled and not audio.master_muted
+		and game.title_audio_notice_remaining == 0.0, "Fresh Title preserves audio defaults and has no notice")
+	key(KEY_N)
+	check(game.title_audio_notice == "Music: ON" and game.title_audio_notice_remaining == 2.0,
+		"Music toggle shows the enabled preference immediately")
+	game._process(1.8)
+	check(is_equal_approx(game.title_audio_notice_remaining, 0.2), "Notice counts down into its fade")
+	key(KEY_M)
+	check(game.title_audio_notice == "Audio: OFF" and game.title_audio_notice_remaining == 2.0
+		and audio.music_enabled and audio.effects_enabled, "Master mute replaces the notice and retains preferences")
+	key(KEY_V)
+	check(game.title_audio_notice == "Sound Effects: OFF" and not audio.effects_enabled,
+		"Effects notice reflects the preference even when master-muted")
+	key(KEY_N)
+	check(game.title_audio_notice == "Music: OFF" and not audio.music_enabled,
+		"Music notice reflects the disabled preference while muted")
+	key(KEY_V)
+	key(KEY_M)
+	check(game.title_audio_notice == "Audio: ON" and audio.effects_enabled and not audio.music_enabled,
+		"Unmute reports Audio ON without overwriting either preference")
+	game._process(2.0)
+	check(game.title_audio_notice_remaining == 0.0, "Title notice expires after two seconds")
 	var start: Rect2 = game.TITLE_START
 	var handbook: Rect2 = game.TITLE_HANDBOOK
 	var exit: Rect2 = game.TITLE_EXIT
