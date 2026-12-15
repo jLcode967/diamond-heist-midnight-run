@@ -7,8 +7,7 @@ Both change requests are approved for v1.0.0. The [Beta report](BETA_REPORT.md) 
 ## Windows launch
 
 Extract the ZIP or clone the repository before running `Play.cmd` from the
-`DiamondHeist/` folder. Use a compatible Godot 4 executable. The Beta
-launcher was verified with Godot 4.7.2.
+`DiamondHeist/` folder. Use Godot 4.7.2. The final source launcher was successfully verified using this version.
 
 The launcher checks these locations in order.
 
@@ -107,11 +106,11 @@ Run tests from this directory (replace `godot` with your actual executable):
 godot --headless --path . --script res://alpha_tests.gd
 godot --headless --path . --script res://functional_tests.gd
 godot --headless --path . --script res://beta_tests.gd
+godot --headless --path . --script res://handbook_tests.gd
 godot --headless --path . --script res://tests.gd
 ```
 
-The last command checks the retained prototype in isolation. The other three
-suites exercise the active Beta entry point.
+The last command checks the retained historical prototype in isolation. The other four suites exercise the active game implementation and verify the preservation of previously implemented functionality.
 
 Render nine scripted Beta captures using a graphical renderer.
 The default destination is `user://beta-preview`. Pass a new directory
@@ -147,13 +146,11 @@ demonstration builds and tags are preserved.
   folder holds historical ZIPs, checksums, and restoration instructions.
   It is outside this Git repository and will not be available through GitHub.
 
-See the final implementation report for final build verification and the
-outstanding manual checks.
+See the final implementation report and implementation status log for final build verification. The published standalone executable, Play.cmd launcher, and direct Godot project import were also successfully tested on a separate Windows laptop.
 
 ## Historical Development Notes
 
-These notes describe earlier builds. Use the gameplay and controls above for
-the active Beta build.
+These notes describe earlier development builds. Use the gameplay and controls above for the final v1.0.0 release.
 
 ### Alpha groundwork
 
