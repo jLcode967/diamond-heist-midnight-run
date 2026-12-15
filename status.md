@@ -1,4 +1,107 @@
-# Diamond Heist — Midnight Run: implementation status
+# Diamond Heist — Midnight Run – Implementation Status Log
+
+**Milestones:** Alpha Demonstration (November 17, 2026), Functional Demonstration (November 27, 2026), Beta Demonstration (December 1, 2026), and Final Delivery (December 11, 2026)\
+**Team:** DJGames – Jiahui Liu (Johnny), Dev Pawar\
+**Game Engine:** Godot 4\
+**Target Platform:** Windows PC\
+**Release:** v1.0.0
+
+---
+
+## 📊 Requirements Implementation Tracking
+
+### Alpha Demonstration Requirements
+
+- **AL-01 (City Environment):** COMPLETE — Fixed isometric city environment with a 22 × 22 grid and building obstacles.
+- **AL-02 (Objective Locations):** COMPLETE — Bank and hideout implemented at their designated locations.
+- **AL-03 (Player Movement):** COMPLETE — Directional movement using WASD or arrow keys.
+- **AL-04 (Sprinting):** COMPLETE — Shift-based sprint functionality.
+- **AL-05 (Collision Detection):** COMPLETE — Building collision detection and city movement boundaries.
+- **AL-06 (Randomized Starting Positions):** COMPLETE — Eight designated player starting positions.
+- **AL-07 (Diamond Acquisition):** COMPLETE — Interaction-based diamond acquisition at the bank.
+- **AL-08 (Extraction Status):** COMPLETE — Visual indicators communicate the active extraction phase.
+- **AL-09 (Escape Countdown):** COMPLETE — 150-second countdown initiated upon diamond acquisition.
+- **AL-10 (Gameplay HUD):** COMPLETE — Life counter, diamond status, alarm status, and escape timer.
+- **AL-11 (Diamond Delivery):** COMPLETE — Interaction-based diamond delivery at the hideout.
+- **AL-12 (Victory Condition):** COMPLETE — Successful extraction triggers the Won screen.
+
+### Functional Demonstration Requirements
+
+- **Police Pursuit:** COMPLETE — Three unarmed officers pursue the player after diamond acquisition and navigate around building obstacles.
+- **Contact Damage and Lives:** COMPLETE — Three-life system with applicable damage deductions and defeat conditions.
+- **Sanctuary Checkpoint:** COMPLETE — Protected sanctuary area with checkpoint activation and police exclusion.
+- **Respawn and Invulnerability:** COMPLETE — Nonfatal damage triggers recovery with temporary invulnerability and retention of objective progress.
+- **Sound Effects:** COMPLETE — Movement, victory, and defeat sound effects.
+- **Application State Management:** COMPLETE — Title, gameplay, victory, defeat, and restart functionality.
+- **Interface Refinements:** COMPLETE — Redundant bank-side status label removed.
+
+### Beta Demonstration Requirements
+
+- **Coordinated Police Pursuit:** COMPLETE — Predictive interception and coordinated navigation reduce prolonged single-file pursuit.
+- **Respawn Correction:** COMPLETE — Bank respawning before sanctuary activation and sanctuary respawning afterward.
+- **Security Lasers:** COMPLETE — Four independently cycling laser segments with safe and dangerous phases.
+- **Complete Sound Effects:** COMPLETE — Seven sound effects, including continuous pursuit alarm playback during extraction.
+- **Background Music:** COMPLETE — Looping background music integrated with applicable gameplay states.
+- **Audio Controls:** COMPLETE — M, N, and V controls with persistent in-session audio preferences.
+
+### Approved Change Requests
+
+- **CR #1 – Pause Functionality:** COMPLETE — Pause and resume controls, gameplay suspension, restart confirmation, and return-to-title confirmation.
+- **CR #2 – Thief's Handbook and Exit Game:** COMPLETE — Instructional Handbook, Title screen navigation, and application exit functionality.
+
+### Final Implementation Refinements
+
+- **Title Screen Presentation:** COMPLETE — Chase-themed artwork and refined menu layout.
+- **Building Visuals:** COMPLETE — Standardized 21 reusable building instances with windows on both visible surfaces.
+- **Location Indicators:** COMPLETE — Redundant explanatory text removed while preserving essential gameplay information.
+- **Title Input Handling:** COMPLETE — Keyboard shortcuts and menu interactions respond according to the active application state.
+- **Audio Initialization and Feedback:** COMPLETE — Corrected Title screen music initialization and implemented temporary audio notifications.
+- **Sanctuary Visual Redesign:** DEFERRED — Existing checkpoint representation and gameplay functionality retained.
+
+## 🧪 Final Verification Status
+
+- **Source Regression Testing:** 648 automated assertions passed.
+- **Embedded Resource-Pack Testing:** 162 assertions passed against the verified final audio-refined export.
+- **Manual Gameplay Testing:** Completed on the development computer.
+- **Standalone Windows Deployment:** Successfully verified.
+- **Source Launcher Deployment:** Successfully verified.
+- **Direct Godot Project Import:** Successfully verified.
+- **Independent Computer Testing:** All three launch methods successfully verified on a separate Windows laptop.
+- **Public Release Verification:** Unauthenticated downloads and SHA-256 package integrity verification passed.
+
+Automated assertion counts represent individual checks within regression suites, rather than separate manual test cases or unique gameplay scenarios.
+
+## 📦 Final Release and Handover
+
+**Release Date:** December 11, 2026\
+**Release Version:** v1.0.0\
+**Release Commit:** `5e5feb07f95c0903424fda32bbd54732dc6045ec`\
+**Verified Executable Export:** `ea2b182`\
+**Active Godot Project:** `DiamondHeist/project.godot`\
+**Active Game Scene:** `main.tscn`
+
+- [Project Repository](https://github.com/jLcode967/diamond-heist-midnight-run)
+- [Final Release – v1.0.0](https://github.com/jLcode967/diamond-heist-midnight-run/releases/tag/v1.0.0)
+
+The final release contains separate standalone Windows and Godot source distributions, supporting instructions, applicable license notices, and package checksums.
+
+
+
+Historical milestone builds, development records, verification evidence, and approved fallback builds have been preserved.
+
+---
+
+**Latest Documentation Update:** December 14, 2026
+
+
+
+**Notes:** Final gameplay implementation and deployment verification are complete. Both approved Change Requests are incorporated into the published release. This document records technical implementation status and does not constitute formal sponsor acceptance.
+
+---
+
+## Historical Implementation Records
+
+The following entries document earlier development stages, provisional implementations, verification activities, and limitations recorded at the time. References to pending approvals, local branches, earlier builds, and outstanding tests reflect their historical status rather than the current v1.0.0 release.
 
 ## December 11, 2026 · v1.0.0 handover
 
@@ -88,7 +191,6 @@ Documentation: `DiamondHeist/README.md`, current `README.txt` controls,
 Pending: human keyboard/mouse testing on the demonstration computer and team
 acceptance. No human playthrough or instructor approval is claimed.
 
-
 ## Canonical checkout ? November 29, 2026
 
 The sibling DiamondHeist Canonical repository is the authoritative checkout.
@@ -100,7 +202,6 @@ and 226 prototype tests passed. See DiamondHeist/verification/consolidation/
 for new results and the ObjectDB warnings. Human play, audio listening,
 team acceptance and Beta work are pending.
 
-
 ## Current workspace paths — November 29, 2026
 
 The authoritative checkout is now Diamond-Heist-DJGames at commit 8c086bb.
@@ -109,14 +210,12 @@ Historical archives, checksums, and restoration instructions are in the
 sibling Diamond-Heist-Archives directory. The project and both launcher paths
 started headlessly after the rename, and the Alpha regression suite passed.
 
-
 ## Grouped workspace - November 29, 2026
 
 The active Git root is Diamond-Heist/Diamond-Heist-DJGames, relative to the
 COMP-214 course folder. The Godot entry point is DiamondHeist/project.godot
 inside that checkout. Verified archives and verification logs are in the
 adjacent Diamond-Heist-Archives directory under Diamond-Heist.
-
 
 ## Beta development - November 29, 2026
 
@@ -127,7 +226,6 @@ team research. Pause is deferred pending confirmed sponsor approval.
 The December 1 demonstration requires human play and listening checks.
 See [Beta verification](DiamondHeist/BETA_REPORT.md).
 
-
 ## BETA-01 follow-up
 
 The user supplied the team pursuit proposal directly. BETA-01 is implemented
@@ -136,14 +234,12 @@ retain their base speeds. The comparative probe and rerun tests passed.
 Human escape and pursuit difficulty checks remain open. BETA-07 remains
 deferred pending explicit sponsor approval.
 
-
 ## BETA-01 coordination refinement
 
 Distance-first pursuit and bounded triangular approaches are implemented
 locally. The [Beta report](DiamondHeist/BETA_REPORT.md) records comparative
 routes, an 82-assertion Beta run, and one scripted escape with live hazards.
 Human difficulty and escape balance still need review. Pause is deferred.
-
 
 ## BETA-01 pursuit effectiveness refinement
 
